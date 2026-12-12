@@ -132,7 +132,7 @@ button{font:inherit}
 .xp-form{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
 .xp-form label{display:flex;flex-direction:column;gap:2px}
 .xp-form label.full,.xp-form .xp-actions,.xp-form .cf-status{grid-column:1 / -1}
-.xp-form input,.xp-form textarea{font:inherit;padding:3px 4px;border:1px solid #7f9db9;background:#fff;resize:vertical}
+.xp-form input,.xp-form textarea,.xp-form select{font:inherit;padding:3px 4px;border:1px solid #7f9db9;background:#fff;resize:vertical}
 .xp-form input:focus,.xp-form textarea:focus{outline:none;border-color:#316ac5;box-shadow:0 0 0 1px #c1d4f6}
 .cf-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
 .cf-status{margin:0;min-height:16px}
@@ -211,6 +211,9 @@ button{font:inherit}
 .xexp-co{color:#333;margin-bottom:4px}
 .xexp-note{margin:0 0 6px!important;color:#666;font-style:italic;font-size:11px}
 .xexp-stack{color:#555;font-size:11px;border-top:1px dotted #c8c8b8;padding-top:5px}
+.xp-intro{font-size:15px;font-weight:bold;line-height:1.3;color:#0b3fb0;margin:0 0 4px}
+.xp-avail{display:flex;align-items:center;gap:6px;font-weight:bold;color:#1b6b1b;margin:0 0 8px}
+.f-status.price{color:#2c5a0a;font-weight:bold}
 </style>
 </head>
 <body class="xp">
@@ -249,13 +252,14 @@ button{font:inherit}
   <nav class="icons" aria-label="Escritorio">
     <button class="dicon" data-open="about"><svg><use href="#ic-user"/></svg><span data-i18n="xp.about">Sobre mí</span></button>
     <button class="dicon" data-open="projects"><svg><use href="#ic-folder"/></svg><span data-i18n="xp.projects">Proyectos</span></button>
+    <button class="dicon" data-open="experience"><svg><use href="#ic-app"/></svg><span data-i18n="exp.title">Experiencia</span></button>
     <button class="dicon" data-open="coachos"><svg><use href="#ic-disc"/></svg><span>CoachOS</span></button>
     <button class="dicon" data-open="contact"><svg><use href="#ic-mail"/></svg><span data-i18n="xp.contact">Contacto</span></button>
     <a class="dicon" href="index.html" data-track="to-modern"><svg><use href="#ic-monitor"/></svg><span data-i18n="xp.modern">Versión moderna</span></a>
   </nav>
 
   <!-- ABOUT -->
-  <section class="xpwin" data-win="about" aria-labelledby="t-about" style="--x:150px;--y:34px;--w:520px" hidden>
+  <section class="xpwin" data-win="about" aria-labelledby="t-about" style="--x:104px;--y:22px;--w:500px" hidden>
     <header class="xp-title"><svg class="xp-tico"><use href="#ic-user"/></svg><h2 id="t-about" data-i18n="xp.about">Sobre mí</h2>
       <div class="xp-ctrls"><button class="xb min" data-act="min" data-i18n-attr="aria-label:xp.min"></button><button class="xb max" data-act="max" data-i18n-attr="aria-label:xp.max"></button><button class="xb close" data-act="close" data-i18n-attr="aria-label:xp.close"></button></div></header>
     <div class="xp-menubar" aria-hidden="true"><span data-i18n="xp.m.file">Archivo</span><span data-i18n="xp.m.edit">Edición</span><span data-i18n="xp.m.view">Ver</span><span data-i18n="xp.m.help">Ayuda</span></div>
@@ -264,6 +268,8 @@ button{font:inherit}
         <div class="avatar" aria-hidden="true">P</div>
         <div><div class="about-name">Pau</div><div class="about-role" data-i18n="xp.role">Desarrollador full-stack · Barcelona</div></div>
       </div>
+      <p class="xp-intro" data-i18n="intro.title"></p>
+      <p class="xp-avail"><span class="ok-dot"></span><span data-i18n="intro.avail"></span></p>
       <p data-i18n="about.p1"></p>
       <p data-i18n="about.p2"></p>
       <fieldset class="xp-group"><legend data-i18n="xp.facts">Datos</legend>
@@ -274,16 +280,10 @@ button{font:inherit}
           <div><dt data-i18n="about.f1.k"></dt><dd data-i18n="about.f1.v"></dd></div>
         </dl>
       </fieldset>
-      <fieldset class="xp-group"><legend data-i18n="exp.title">Experiencia</legend>
-        <div class="xexp-head"><b data-i18n="exp.role">Software Developer</b><span data-i18n="exp.dates"></span></div>
-        <div class="xexp-co" data-i18n="exp.company"></div>
-        <p class="xexp-note" data-i18n="exp.note"></p>
-        <ul class="xp-list"><li data-i18n="exp.b1"></li><li data-i18n="exp.b2"></li><li data-i18n="exp.b4"></li></ul>
-        <div class="xexp-stack" data-i18n="exp.stack"></div>
-      </fieldset>
       <fieldset class="xp-group"><legend data-i18n="about.stack">Con qué trabajo</legend><div class="tags" id="stack-tags"></div></fieldset>
       <div class="xp-actions">
-        <button class="xp-btn primary" data-open="projects" data-i18n="xp.seeprojects">Ver proyectos</button>
+        <button class="xp-btn primary" data-open="projects" data-i18n="intro.cta1">Probar mis productos</button>
+        <button class="xp-btn" data-open="experience" data-i18n="intro.cta2">Ver mi experiencia</button>
         <button class="xp-btn" data-open="contact" data-i18n="xp.contact">Contacto</button>
         <a class="xp-btn cfg-cv" href="#" target="_blank" rel="noopener" data-track="cv-download" hidden data-i18n="about.cv">Descargar CV</a>
       </div>
@@ -291,8 +291,26 @@ button{font:inherit}
     <footer class="xp-status"><span data-i18n="xp.status.about">Barcelona · UTC+1</span></footer>
   </section>
 
+  <!-- EXPERIENCE -->
+  <section class="xpwin" data-win="experience" aria-labelledby="t-experience" style="--x:200px;--y:90px;--w:560px" hidden>
+    <header class="xp-title"><svg class="xp-tico"><use href="#ic-app"/></svg><h2 id="t-experience" data-i18n="exp.title">Experiencia</h2>
+      <div class="xp-ctrls"><button class="xb min" data-act="min" data-i18n-attr="aria-label:xp.min"></button><button class="xb max" data-act="max" data-i18n-attr="aria-label:xp.max"></button><button class="xb close" data-act="close" data-i18n-attr="aria-label:xp.close"></button></div></header>
+    <div class="xp-body">
+        <div class="xexp-head"><b data-i18n="exp.role">Software Developer</b><span data-i18n="exp.dates"></span></div>
+        <div class="xexp-co" data-i18n="exp.company"></div>
+        <p class="xexp-note" data-i18n="exp.note"></p>
+        <ul class="xp-list"><li data-i18n="exp.b1"></li><li data-i18n="exp.b2"></li><li data-i18n="exp.b4"></li></ul>
+        <div class="xexp-stack" data-i18n="exp.stack"></div>
+      <div class="xp-actions">
+        <button class="xp-btn primary" data-open="contact" data-reason="puesto" data-track="cta-job" data-i18n="xp.exp.cta">Escribirme por un puesto</button>
+        <button class="xp-btn" data-open="projects" data-i18n="xp.seeprojects">Ver proyectos</button>
+      </div>
+    </div>
+    <footer class="xp-status"><span data-i18n="exp.company"></span></footer>
+  </section>
+
   <!-- PROJECTS (explorer) -->
-  <section class="xpwin" data-win="projects" aria-labelledby="t-projects" style="--x:470px;--y:96px;--w:640px" hidden>
+  <section class="xpwin" data-win="projects" aria-labelledby="t-projects" style="--x:616px;--y:22px;--w:640px" hidden>
     <header class="xp-title"><svg class="xp-tico"><use href="#ic-folder"/></svg><h2 id="t-projects" data-i18n="xp.projects">Proyectos</h2>
       <div class="xp-ctrls"><button class="xb min" data-act="min" data-i18n-attr="aria-label:xp.min"></button><button class="xb max" data-act="max" data-i18n-attr="aria-label:xp.max"></button><button class="xb close" data-act="close" data-i18n-attr="aria-label:xp.close"></button></div></header>
     <div class="xp-menubar" aria-hidden="true"><span data-i18n="xp.m.file">Archivo</span><span data-i18n="xp.m.edit">Edición</span><span data-i18n="xp.m.view">Ver</span><span data-i18n="xp.m.help">Ayuda</span></div>
@@ -327,7 +345,7 @@ button{font:inherit}
       <div class="xp-sub" data-i18n="modal.built">Qué hice</div>
       <ul class="xp-list" id="coachos-built"></ul>
       <p class="result" id="coachos-result"></p>
-      <div class="xp-actions"><a class="xp-btn primary" href="https://coach-os-mauve.vercel.app/" target="_blank" rel="noopener" data-track="live-coachos" data-i18n="xp.openlanding">Abrir la landing</a></div>
+      <div class="xp-actions"><button class="xp-btn primary" data-open="contact" data-reason="producto" data-track="cta-coachos" data-i18n="cta.coachos">Pedir acceso</button><a class="xp-btn" href="https://coach-os-mauve.vercel.app/" target="_blank" rel="noopener" data-track="live-coachos" data-i18n="xp.openlanding">Abrir la landing</a></div>
     </div>
     <footer class="xp-status"><span class="ok-dot"></span><span data-i18n="xp.status.coachos">En producción · acceso por invitación</span></footer>
   </section>
@@ -349,6 +367,12 @@ button{font:inherit}
       <form class="xp-form" id="contact-form" novalidate>
         <label><span data-i18n="form.name">Nombre</span><input name="name" type="text" autocomplete="name" required maxlength="120"></label>
         <label><span data-i18n="form.email">Tu email</span><input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+        <label class="full"><span data-i18n="form.reason">Motivo</span><select name="motivo" id="cf-reason">
+          <option value="proyecto" data-i18n="reason.proyecto">Un proyecto o encargo</option>
+          <option value="puesto" data-i18n="reason.puesto">Un puesto de trabajo</option>
+          <option value="producto" data-i18n="reason.producto">Uno de tus productos</option>
+          <option value="otro" data-i18n="reason.otro">Otra cosa</option>
+        </select></label>
         <label class="full"><span data-i18n="form.message">Mensaje</span><textarea name="message" rows="6" required maxlength="5000"></textarea></label>
         <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="cf-hp" aria-hidden="true">
         <div class="xp-actions">
@@ -369,6 +393,7 @@ button{font:inherit}
     <div class="sm-left">
       <button data-open="projects"><svg><use href="#ic-folder"/></svg><span><b data-i18n="xp.projects">Proyectos</b><small data-i18n="xp.sm.projects">Lo que he construido</small></span></button>
       <button data-open="coachos"><svg><use href="#ic-disc"/></svg><span><b>CoachOS</b><small data-i18n="xp.sm.coachos">Landing y producto</small></span></button>
+      <button data-open="experience"><svg><use href="#ic-app"/></svg><span><b data-i18n="exp.title">Experiencia</b><small data-i18n="xp.sm.exp">Dónde he trabajado</small></span></button>
       <button data-open="about"><svg><use href="#ic-user"/></svg><span><b data-i18n="xp.about">Sobre mí</b><small data-i18n="xp.sm.about">Quién soy</small></span></button>
       <button data-open="contact"><svg><use href="#ic-mail"/></svg><span><b data-i18n="xp.contact">Contacto</b><small data-i18n="xp.sm.contact">Escríbeme</small></span></button>
     </div>
@@ -407,7 +432,7 @@ button{font:inherit}
      CONFIG
      ======================================================================== */
   var CONFIG = {
-    formspree: '',          // ID de tu formulario en formspree.io (p. ej. 'xayzabcd'); tu email nunca aparece en la web
+    formspree: 'maejegbg',          // ID de tu formulario en formspree.io (p. ej. 'xayzabcd'); tu email nunca aparece en la web
     linkedin: '',           // p. ej. 'https://www.linkedin.com/in/tu-perfil/'
     cvUrl: '',              // p. ej. 'cv.pdf'
     goatcounter: 'pauupc121'
@@ -457,22 +482,22 @@ button{font:inherit}
     },
     cvclick: {
       featured: true, isCase: true, year: '2026', live: 'https://cvclick.app/',
-      tags: ['Next.js', 'PDF / DOCX', 'ATS', '33 idiomas'],
+      tags: ['Next.js', 'PDF / DOCX', 'ATS', '34 idiomas'],
       es: { title: 'CVclick', status: 'En producción', category: 'SaaS · Currículums',
-        line: 'Creador de CV gratis y sin muro de pago: 14 diseños, PDF o Word, en 33 idiomas.',
+        line: 'Creador de CV gratis y sin muro de pago: 14 diseños, PDF o Word, en 34 idiomas.',
         problem: 'Muchos creadores de CV «gratis» cobran justo al descargar el PDF, y bastantes diseños no los leen bien los filtros ATS de las empresas.',
         built: ['Vista previa en tiempo real y cambio de diseño en un clic sin reescribir nada.', 'PDF con texto seleccionable real y Word editable; 10 de los 14 diseños pensados para ATS.', 'Comprobador ATS, comparador del CV con una oferta y CV en código QR.', 'Privacidad: se borran los metadatos EXIF/GPS de las fotos y el enlace público solo existe si lo activas.'],
-        result: 'En producción en cvclick.app: gratis, sin tarjeta y en 33 idiomas.' },
+        result: 'En producción en cvclick.app: gratis, sin tarjeta y en 34 idiomas.' },
       ca: { title: 'CVclick', status: 'En producció', category: 'SaaS · Currículums',
-        line: 'Creador de CV gratuït i sense mur de pagament: 14 dissenys, PDF o Word, en 33 idiomes.',
+        line: 'Creador de CV gratuït i sense mur de pagament: 14 dissenys, PDF o Word, en 34 idiomes.',
         problem: 'Molts creadors de CV «gratuïts» cobren just en descarregar el PDF, i bastants dissenys no els llegeixen bé els filtres ATS de les empreses.',
         built: ['Previsualització en temps real i canvi de disseny en un clic sense reescriure res.', 'PDF amb text seleccionable real i Word editable; 10 dels 14 dissenys pensats per a ATS.', 'Comprovador ATS, comparador del CV amb una oferta i CV en codi QR.', 'Privacitat: s\'esborren les metadades EXIF/GPS de les fotos i l\'enllaç públic només existeix si l\'actives.'],
-        result: 'En producció a cvclick.app: gratuït, sense targeta i en 33 idiomes.' },
+        result: 'En producció a cvclick.app: gratuït, sense targeta i en 34 idiomes.' },
       en: { title: 'CVclick', status: 'Live', category: 'SaaS · Résumés',
-        line: 'Free résumé builder with no paywall: 14 designs, PDF or Word, in 33 languages.',
+        line: 'Free résumé builder with no paywall: 14 designs, PDF or Word, in 34 languages.',
         problem: 'Many "free" résumé builders charge right at the PDF download, and plenty of designs aren\'t read properly by companies\' ATS filters.',
         built: ['Live preview and one-click design switching without rewriting anything.', 'PDF with real selectable text and editable Word; 10 of the 14 designs are built for ATS.', 'ATS checker, CV-vs-job-offer comparison and a QR-code CV.', 'Privacy: EXIF/GPS metadata is stripped from photos and the public link only exists if you turn it on.'],
-        result: 'Live at cvclick.app: free, no card required, in 33 languages.' }
+        result: 'Live at cvclick.app: free, no card required, in 34 languages.' }
     },
     adaptacv: {
       year: '2026', tags: ['Claude API', 'Stripe', 'Supabase'],
@@ -511,16 +536,16 @@ button{font:inherit}
         highlights: ['Local OCR (Tesseract or PaddleOCR) and an optional local model (Ollama or Qwen2.5-VL).', 'Cross-checks totals, tax IDs, IBAN and dates; anything that doesn\'t add up goes to human review.', 'No telemetry and no calls to external services.'] }
     },
     mindai: {
-      year: '2026', tags: ['llama.cpp', 'RAG', 'Cloudflare'],
-      es: { title: 'MindAI', status: 'IA local', category: 'IA en el dispositivo',
-        line: 'Segundo cerebro con IA que funciona en tu dispositivo, sin enviar tus notas a ningún proveedor de IA.',
-        highlights: ['Inferencia local con llama.cpp y modelos cuantizados.', 'Búsqueda semántica local (RAG) sobre notas y documentos.', 'Sincronización ligera opcional en Cloudflare, región UE.'] },
-      ca: { title: 'MindAI', status: 'IA local', category: 'IA al dispositiu',
-        line: 'Segon cervell amb IA que funciona al teu dispositiu, sense enviar les teves notes a cap proveïdor d\'IA.',
-        highlights: ['Inferència local amb llama.cpp i models quantitzats.', 'Cerca semàntica local (RAG) sobre notes i documents.', 'Sincronització lleugera opcional a Cloudflare, regió UE.'] },
-      en: { title: 'MindAI', status: 'Local AI', category: 'On-device AI',
-        line: 'AI second brain that runs on your device, without sending your notes to any AI provider.',
-        highlights: ['Local inference with llama.cpp and quantised models.', 'Local semantic search (RAG) over notes and documents.', 'Optional lightweight sync on Cloudflare, EU region.'] }
+      year: '2026', tags: ['Flutter', 'Gemma', 'IA local'],
+      es: { title: 'MindAI', status: 'IA local', category: 'App móvil · IA en el dispositivo',
+        line: 'Diario emocional con IA que funciona en tu dispositivo: lo que escribes no sale del móvil.',
+        highlights: ['App móvil hecha en Flutter.', 'El modelo Gemma se ejecuta en el propio dispositivo, sin enviar tus entradas a ningún proveedor de IA.'] },
+      ca: { title: 'MindAI', status: 'IA local', category: 'App mòbil · IA al dispositiu',
+        line: 'Diari emocional amb IA que funciona al teu dispositiu: el que escrius no surt del mòbil.',
+        highlights: ['App mòbil feta en Flutter.', 'El model Gemma s\'executa al mateix dispositiu, sense enviar les teves entrades a cap proveïdor d\'IA.'] },
+      en: { title: 'MindAI', status: 'Local AI', category: 'Mobile app · On-device AI',
+        line: 'AI mood journal that runs on your device: what you write never leaves your phone.',
+        highlights: ['Mobile app built with Flutter.', 'The Gemma model runs on the device itself, without sending your entries to any AI provider.'] }
     },
     parkingking: {
       year: '2026', tags: ['Expo', 'Next.js', 'Supabase'],
@@ -564,6 +589,17 @@ button{font:inherit}
       'exp.title': 'Experiencia', 'exp.role': 'Software Developer', 'exp.company': 'Comerzzia Nextt · Barcelona', 'exp.dates': 'sep. 2023 – nov. 2026', 'exp.note': 'Empecé en prácticas (sep. 2023 – feb. 2024) con la app de inventario como proyecto final del DAM.', 'exp.b1': 'App móvil de inventario en Flutter (Android) hecha desde cero para clientes empresa: escaneo de códigos de barras y QR, sincronización sin conexión e integración con la API REST interna.', 'exp.b2': 'TPV web en Angular/TypeScript en un equipo de 3 personas: sincronización sin conexión, catálogo y reglas de descuento, tickets y anulaciones, cierres de caja, formas de pago, encuestas y envíos de email programados.', 'exp.b4': 'Lógica de negocio e integraciones REST en Java/Grails, consultas SQL/MySQL y migraciones con Liquibase, con tests unitarios y de integración; resolví incidencias de producción directamente con los clientes.', 'exp.stack': 'Flutter · Dart · Angular · TypeScript · Nx · Java · Grails · MySQL · Liquibase · Jenkins · GitLab CI',
       'meta.title': 'Pau — Desarrollador full-stack · SaaS con IA · Barcelona', 'vp.title': '¿Cómo quieres verlo?', 'vp.text': 'Es el mismo portfolio con dos estilos. Puedes cambiar cuando quieras.', 'vp.modern': 'Moderna', 'vp.modern.d': '3D, luces y efectos', 'vp.xp': 'Retro XP', 'vp.xp.d': 'Escritorio clásico con ventanas', 'vp.remember': 'Recordar mi elección', 'vt.skip': 'Saltar ›',
       'meta.desc': 'Desarrollador full-stack en Barcelona. Hago SaaS con Next.js, Supabase e IA, de la idea a producción: CoachOS, PromptNow y CVclick.',
+      'nav.products': 'Productos', 'nav.exp': 'Experiencia', 'sec.exp.meta': '02',
+      'intro.title': 'Hago productos de software enteros y los pongo en producción.', 'intro.avail': 'Disponible · puesto o encargos',
+      'intro.lead': 'Soy Pau, desarrollador full-stack en Barcelona. Tres productos propios publicados y tres años haciendo software para tiendas en una empresa.',
+      'intro.cta1': 'Probar mis productos', 'intro.cta2': 'Ver mi experiencia',
+      'price.coachos': 'Por invitación', 'price.promptnow': 'Gratis', 'price.cvclick': '0 € · sin tarjeta',
+      'cta.coachos': 'Pedir acceso', 'cta.promptnow': 'Probar gratis', 'cta.cvclick': 'Crear mi CV gratis',
+      'lane.label': '¿Qué buscas?',
+      'lane.job.t': '¿Buscas a alguien para tu equipo?', 'lane.job.d': 'Tres años en Comerzzia: app de inventario en Flutter, TPV en Angular y backend Java.',
+      'lane.work.t': '¿Necesitas que te haga algo?', 'lane.work.d': 'Webs y apps a medida. Cuéntame el proyecto y lo hablamos.',
+      'lane.more.t': '¿Quieres ver más?', 'lane.more.d': 'Más proyectos: IA local, apps móviles y webs para negocios.',
+      'form.reason': 'Motivo', 'reason.proyecto': 'Un proyecto o encargo', 'reason.puesto': 'Un puesto de trabajo', 'reason.producto': 'Uno de tus productos', 'reason.otro': 'Otra cosa',
       'nav.projects': 'Proyectos', 'nav.about': 'Sobre mí', 'nav.contact': 'Contacto', 'ui.lang': 'Idioma', 'ui.fx': '3D',
       'hero.kicker': 'Full-stack · SaaS con IA · Barcelona',
       'hero.title': 'Hago SaaS con<br><em>IA aplicada</em><br>y los publico',
@@ -599,6 +635,17 @@ button{font:inherit}
       'exp.title': 'Experiència', 'exp.role': 'Software Developer', 'exp.company': 'Comerzzia Nextt · Barcelona', 'exp.dates': 'set. 2023 – nov. 2026', 'exp.note': 'Vaig començar en pràctiques (set. 2023 – febr. 2024) amb l\'app d\'inventari com a projecte final del DAM.', 'exp.b1': 'App mòbil d\'inventari en Flutter (Android) feta des de zero per a clients empresa: escaneig de codis de barres i QR, sincronització sense connexió i integració amb l\'API REST interna.', 'exp.b2': 'TPV web en Angular/TypeScript en un equip de 3 persones: sincronització sense connexió, catàleg i regles de descompte, tiquets i anul·lacions, tancaments de caixa, formes de pagament, enquestes i enviaments d\'email programats.', 'exp.b4': 'Lògica de negoci i integracions REST en Java/Grails, consultes SQL/MySQL i migracions amb Liquibase, amb tests unitaris i d\'integració; vaig resoldre incidències de producció directament amb els clients.', 'exp.stack': 'Flutter · Dart · Angular · TypeScript · Nx · Java · Grails · MySQL · Liquibase · Jenkins · GitLab CI',
       'meta.title': 'Pau — Desenvolupador full-stack · SaaS amb IA · Barcelona', 'vp.title': 'Com ho vols veure?', 'vp.text': 'És el mateix portfoli amb dos estils. Pots canviar quan vulguis.', 'vp.modern': 'Moderna', 'vp.modern.d': '3D, llums i efectes', 'vp.xp': 'Retro XP', 'vp.xp.d': 'Escriptori clàssic amb finestres', 'vp.remember': 'Recordar la meva elecció', 'vt.skip': 'Saltar ›',
       'meta.desc': 'Desenvolupador full-stack a Barcelona. Faig SaaS amb Next.js, Supabase i IA, de la idea a producció: CoachOS, PromptNow i CVclick.',
+      'nav.products': 'Productes', 'nav.exp': 'Experiència', 'sec.exp.meta': '02',
+      'intro.title': 'Faig productes de programari sencers i els poso en producció.', 'intro.avail': 'Disponible · feina o encàrrecs',
+      'intro.lead': 'Sóc en Pau, desenvolupador full-stack a Barcelona. Tres productes propis publicats i tres anys fent programari per a botigues en una empresa.',
+      'intro.cta1': 'Provar els meus productes', 'intro.cta2': 'Veure la meva experiència',
+      'price.coachos': 'Per invitació', 'price.promptnow': 'Gratuït', 'price.cvclick': '0 € · sense targeta',
+      'cta.coachos': 'Demanar accés', 'cta.promptnow': 'Provar gratis', 'cta.cvclick': 'Crear el meu CV gratis',
+      'lane.label': 'Què busques?',
+      'lane.job.t': 'Busques algú per al teu equip?', 'lane.job.d': 'Tres anys a Comerzzia: app d\'inventari en Flutter, TPV en Angular i backend Java.',
+      'lane.work.t': 'Necessites que et faci alguna cosa?', 'lane.work.d': 'Webs i apps a mida. Explica\'m el projecte i en parlem.',
+      'lane.more.t': 'En vols veure més?', 'lane.more.d': 'Més projectes: IA local, apps mòbils i webs per a negocis.',
+      'form.reason': 'Motiu', 'reason.proyecto': 'Un projecte o encàrrec', 'reason.puesto': 'Una feina', 'reason.producto': 'Un dels teus productes', 'reason.otro': 'Una altra cosa',
       'nav.projects': 'Projectes', 'nav.about': 'Sobre mi', 'nav.contact': 'Contacte', 'ui.lang': 'Idioma', 'ui.fx': '3D',
       'hero.kicker': 'Full-stack · SaaS amb IA · Barcelona',
       'hero.title': 'Faig SaaS amb<br><em>IA aplicada</em><br>i els publico',
@@ -634,6 +681,17 @@ button{font:inherit}
       'exp.title': 'Experience', 'exp.role': 'Software Developer', 'exp.company': 'Comerzzia Nextt · Barcelona', 'exp.dates': 'Sep 2023 – Nov 2026', 'exp.note': 'Started as an intern (Sep 2023 – Feb 2024), building the inventory app as my DAM capstone project.', 'exp.b1': 'Flutter (Android) inventory app built from scratch for enterprise clients: barcode/QR scanning, offline sync and internal REST API integration.', 'exp.b2': 'Angular/TypeScript web POS in a 3-developer team: offline sync, product catalogue and discount rules, tickets and cancellations, cash-register closings, payment methods, surveys and scheduled email jobs.', 'exp.b4': 'Business logic and REST integrations in Java/Grails, SQL/MySQL queries and Liquibase migrations with unit and integration tests; worked directly with clients to fix production issues.', 'exp.stack': 'Flutter · Dart · Angular · TypeScript · Nx · Java · Grails · MySQL · Liquibase · Jenkins · GitLab CI',
       'meta.title': 'Pau — Full-stack developer · AI SaaS · Barcelona', 'vp.title': 'How would you like to see it?', 'vp.text': 'Same portfolio, two styles. You can switch any time.', 'vp.modern': 'Modern', 'vp.modern.d': '3D, lights and effects', 'vp.xp': 'Retro XP', 'vp.xp.d': 'Classic desktop with windows', 'vp.remember': 'Remember my choice', 'vt.skip': 'Skip ›',
       'meta.desc': 'Full-stack developer in Barcelona. I build SaaS with Next.js, Supabase and AI, from idea to production: CoachOS, PromptNow and CVclick.',
+      'nav.products': 'Products', 'nav.exp': 'Experience', 'sec.exp.meta': '02',
+      'intro.title': 'I build whole software products and ship them to production.', 'intro.avail': 'Available · roles or freelance',
+      'intro.lead': 'I\'m Pau, a full-stack developer in Barcelona. Three products of my own live, and three years building retail software at a company.',
+      'intro.cta1': 'Try my products', 'intro.cta2': 'See my experience',
+      'price.coachos': 'Invite only', 'price.promptnow': 'Free', 'price.cvclick': '€0 · no card',
+      'cta.coachos': 'Request access', 'cta.promptnow': 'Try it free', 'cta.cvclick': 'Build my résumé free',
+      'lane.label': 'What are you looking for?',
+      'lane.job.t': 'Hiring for your team?', 'lane.job.d': 'Three years at Comerzzia: Flutter inventory app, Angular POS and Java backend.',
+      'lane.work.t': 'Need something built?', 'lane.work.d': 'Custom websites and apps. Tell me about the project and let\'s talk.',
+      'lane.more.t': 'Want to see more?', 'lane.more.d': 'More projects: local AI, mobile apps and websites for local businesses.',
+      'form.reason': 'Reason', 'reason.proyecto': 'A project or freelance job', 'reason.puesto': 'A job opening', 'reason.producto': 'One of your products', 'reason.otro': 'Something else',
       'nav.projects': 'Projects', 'nav.about': 'About', 'nav.contact': 'Contact', 'ui.lang': 'Language', 'ui.fx': '3D',
       'hero.kicker': 'Full-stack · AI SaaS · Barcelona',
       'hero.title': 'I build SaaS with<br><em>applied AI</em><br>and ship it',
@@ -749,21 +807,21 @@ button{font:inherit}
       'xp.m.file': 'Archivo', 'xp.m.edit': 'Edición', 'xp.m.view': 'Ver', 'xp.m.help': 'Ayuda', 'xp.address': 'Dirección', 'xp.go': 'Ir',
       'xp.tp.title': 'Qué hago', 'xp.tp.text': 'SaaS con Next.js, Supabase e IA, de la idea a producción. Haz clic en un proyecto para ver los detalles.', 'xp.tp.links': 'Enlaces',
       'xp.count': '{n} proyectos', 'xp.openlanding': 'Abrir la landing', 'xp.status.coachos': 'En producción · acceso por invitación', 'xp.newmsg': 'Mensaje nuevo',
-      'xp.sm.projects': 'Lo que he construido', 'xp.sm.coachos': 'Landing y producto', 'xp.sm.about': 'Quién soy', 'xp.sm.contact': 'Escríbeme',
+      'xp.sm.projects': 'Lo que he construido', 'xp.sm.coachos': 'Landing y producto', 'xp.sm.about': 'Quién soy', 'xp.sm.exp': 'Dónde he trabajado', 'xp.exp.cta': 'Escribirme por un puesto', 'xp.sm.contact': 'Escríbeme',
       'xp.min': 'Minimizar', 'xp.max': 'Maximizar', 'xp.close': 'Cerrar' },
     ca: { 'xp.about': 'Sobre mi', 'xp.projects': 'Projectes', 'xp.contact': 'Contacte', 'xp.modern': 'Versió moderna', 'xp.start': 'Inici',
       'xp.role': 'Desenvolupador full-stack · Barcelona', 'xp.facts': 'Dades', 'xp.seeprojects': 'Veure projectes', 'xp.status.about': 'Barcelona · UTC+1',
       'xp.m.file': 'Fitxer', 'xp.m.edit': 'Edició', 'xp.m.view': 'Visualitza', 'xp.m.help': 'Ajuda', 'xp.address': 'Adreça', 'xp.go': 'Vés-hi',
       'xp.tp.title': 'Què faig', 'xp.tp.text': 'SaaS amb Next.js, Supabase i IA, de la idea a producció. Fes clic en un projecte per veure\'n els detalls.', 'xp.tp.links': 'Enllaços',
       'xp.count': '{n} projectes', 'xp.openlanding': 'Obrir la landing', 'xp.status.coachos': 'En producció · accés per invitació', 'xp.newmsg': 'Missatge nou',
-      'xp.sm.projects': 'El que he construït', 'xp.sm.coachos': 'Landing i producte', 'xp.sm.about': 'Qui sóc', 'xp.sm.contact': 'Escriu-me',
+      'xp.sm.projects': 'El que he construït', 'xp.sm.coachos': 'Landing i producte', 'xp.sm.about': 'Qui sóc', 'xp.sm.exp': 'On he treballat', 'xp.exp.cta': 'Escriure\'m per una feina', 'xp.sm.contact': 'Escriu-me',
       'xp.min': 'Minimitzar', 'xp.max': 'Maximitzar', 'xp.close': 'Tancar' },
     en: { 'xp.about': 'About me', 'xp.projects': 'Projects', 'xp.contact': 'Contact', 'xp.modern': 'Modern version', 'xp.start': 'start',
       'xp.role': 'Full-stack developer · Barcelona', 'xp.facts': 'Details', 'xp.seeprojects': 'See projects', 'xp.status.about': 'Barcelona · UTC+1',
       'xp.m.file': 'File', 'xp.m.edit': 'Edit', 'xp.m.view': 'View', 'xp.m.help': 'Help', 'xp.address': 'Address', 'xp.go': 'Go',
       'xp.tp.title': 'What I do', 'xp.tp.text': 'SaaS with Next.js, Supabase and AI, from idea to production. Click a project to see the details.', 'xp.tp.links': 'Links',
       'xp.count': '{n} projects', 'xp.openlanding': 'Open the landing page', 'xp.status.coachos': 'Live · invite-only access', 'xp.newmsg': 'New message',
-      'xp.sm.projects': 'What I have built', 'xp.sm.coachos': 'Landing and product', 'xp.sm.about': 'Who I am', 'xp.sm.contact': 'Write to me',
+      'xp.sm.projects': 'What I have built', 'xp.sm.coachos': 'Landing and product', 'xp.sm.about': 'Who I am', 'xp.sm.exp': 'Where I have worked', 'xp.exp.cta': 'Contact me about a role', 'xp.sm.contact': 'Write to me',
       'xp.min': 'Minimise', 'xp.max': 'Maximise', 'xp.close': 'Close' }
   };
   LANGS.forEach(function (l) { for (var k in XSTR[l]) STR[l][k] = XSTR[l][k]; });
@@ -843,6 +901,7 @@ button{font:inherit}
     });
   });
   $all('[data-open]').forEach(function (b) { b.addEventListener('click', function () { openWin(b.getAttribute('data-open')); }); });
+  $all('[data-reason]').forEach(function (b) { b.addEventListener('click', function () { var sel = document.getElementById('cf-reason'); if (sel) sel.value = b.getAttribute('data-reason'); }); });
 
   /* ---------------- Start menu */
   var startBtn = document.getElementById('startbtn'), startMenu = document.getElementById('startmenu');
@@ -867,7 +926,7 @@ button{font:inherit}
   function fileRow(k) {
     var d = P(k), icon = k === 'coachos' ? 'ic-disc' : (PROJECTS[k].featured ? 'ic-globe' : 'ic-app');
     return '<li><button type="button" class="file" data-proj="' + k + '"><svg><use href="#' + icon + '"/></svg>' +
-      '<span class="f-main"><b>' + esc(d.title) + '</b><small>' + esc(d.line) + '</small></span><span class="f-status">' + esc(d.status) + '</span></button></li>';
+      '<span class="f-main"><b>' + esc(d.title) + '</b><small>' + esc(d.line) + '</small></span><span class="f-status' + (PROJECTS[k].featured ? ' price' : '') + '">' + esc(PROJECTS[k].featured ? t('price.' + k) : d.status) + '</span></button></li>';
   }
   var currentDetail = '';
   function showDetail(k, silent) {
@@ -886,7 +945,7 @@ button{font:inherit}
     if (p.internal) h += '<p class="muted">' + esc(t('modal.internal')) + '</p>';
     if (p.demoAuth) h += '<p class="demo">' + t('demo.label') + '</p>';
     h += '<div class="xp-actions">';
-    if (p.live) h += '<a class="xp-btn primary" href="' + p.live + '" target="_blank" rel="noopener" data-track="live-' + k + '">' + esc(liveLabel(k)) + '</a>';
+    if (p.live) h += '<a class="xp-btn primary" href="' + p.live + '" target="_blank" rel="noopener" data-track="live-' + k + '">' + esc(p.featured ? t('cta.' + k) : liveLabel(k)) + '</a>';
     else if (!p.internal) h += '<button class="xp-btn" data-open="contact">' + esc(t('modal.private')) + '</button>';
     h += '</div>';
     var body = document.getElementById('detail-body');
