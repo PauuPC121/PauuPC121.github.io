@@ -87,7 +87,7 @@ export async function creaCiudad({ R, baja, carpeta, calidad = 1 }) {
   const crudo = { colorSpaceConversion: 'none', premultiplyAlpha: 'none', imageOrientation: 'flipY' }, cache = {};
   function trae(n, color = true) {
     return cache[n] ||= baja(carpeta + n + '.avif', crudo).then((im) => {
-      const t = new THREE.Texture(im); t.flipY = false; t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 2;
+      const t = new THREE.Texture(im); t.flipY = false; t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (n === 'dist') t.format = THREE.RedFormat; /* solo lleva un dato: ocupa la cuarta parte */ t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 2;
       t.userData = { ancho: im.width }; t.onUpdate = () => { im.close(); t.onUpdate = null; }; t.needsUpdate = true; R.initTexture(t); return t;
     }).catch((e) => { delete cache[n]; throw e; });
   }
@@ -293,7 +293,7 @@ export async function creaCiudad({ R, baja, carpeta, calidad = 1 }) {
   }
 
   const rt = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, samples: 4 }), vr = new THREE.Matrix4(), rot = new THREE.Matrix4(), pr = new THREE.Matrix4(), tam = new THREE.Vector2();
-  esc.matrixAutoUpdate = false;
+  esc.matrixAutoUpdate = false; let puesto = null, bordes = 4; // la vista va en la misma escena que coches y aviones: una sola pasada
   return {
     est, u, rt, rev, aviones, tiempo, vuelos, mira, get aire() { return u; },
     async lista() { // espera a tener la primera vuelta de nubes
@@ -304,10 +304,11 @@ export async function creaCiudad({ R, baja, carpeta, calidad = 1 }) {
       const k = quieto ? 9 : prisa > 0 ? 1.15 : .55; prisa = max(0, prisa - dt); rev.paso(dt, T, quieto); uCo.hay.value = rev.est.coches; if (rev.obj && !rev.obj.grupo.parent) esc.add(rev.obj.grupo); for (const n in q) q[n] = n === 'rumbo' ? meta[n] : muelle(q[n], meta[n], k, dt);
       u.t.value = quieto ? 0 : T % 3600; u.viento.value = 1.5 + q.viento / 3.6; u.lluvia.value = q.lluvia; u.nieve.value = q.nieve; u.mojado.value = muelle(u.mojado.value, q.lluvia > .02 ? 1 : 0, .3, dt);
       const g = (q.rumbo + 180 - RUMBO) * rad, vx = sin(g), vy = cos(g), v = quieto ? 0 : dt * (1.5 + q.viento / 3.6) * 1.4 / 1000; u.despl.value.x -= vx * v; u.despl.value.y -= vy * v; u.caida.value = tope(vx * q.viento / 50, -.8, .8);
+      est.tormenta = q.tormenta; est.cambia = prisa > 0 || rev.est.cambia || ['bajas', 'lluvia', 'nieve', 'tormenta'].some((n) => abs(q[n] - meta[n]) > .02); // ¿está cambiando algo a la vista?
       luz(dt); relampago(dt, quieto); if (est.nubesYa) primera = true; if (est.fuera) { vuela(dt, T, quieto); return; } /* fuera = se está explorando la ciudad: la ventana no se dibuja */ nubes(dt, primera ? trozos : prisa > 0 ? 3 : 1); if (!quieto || !est.traf) { trafico(quieto ? 5e4 : Date.now()); est.traf = true; } vuela(dt, T, quieto);
     },
-    mide(w, h, ppg) { rt.setSize(w, h); tam.set(w, h); u.tam.value.copy(tam); u.lod.value = max(0, Math.log2(tC.userData.ancho / (L1 - L0) / ppg)); },
+    mide(w, h, ppg, suaves) { bordes = suaves; rt.setSize(w, h); tam.set(w, h); u.tam.value.copy(tam); u.lod.value = max(0, Math.log2(tC.userData.ancho / (L1 - L0) / ppg)); },
     /** Dibuja lo de fuera tal como lo ve esta cámara (solo cuenta hacia dónde mira), de 2 m a 10 km. */
-    pinta(cam) { rot.extractRotation(cam.matrixWorld).invert(); pr.copy(cam.projectionMatrix); pr.elements[10] = -1.0004; pr.elements[14] = -4.0008; vr.multiplyMatrices(pr, rot); u.vr.value.copy(vr); avion.lejos(vr); u.inv.value.copy(vr).invert(); const lz = rev.est.pintado > .004 ? rev.cuadro.lienzo(rt.width, rt.height) : rt; R.setRenderTarget(lz); R.clear(); R.render(rev.malla || mFuera, camO); R.render(esc, camN); if (lz !== rt) rev.cuadro.pinta(lz, rt); },
+    pinta(cam) { rot.extractRotation(cam.matrixWorld).invert(); pr.copy(cam.projectionMatrix); pr.elements[10] = -1.0004; pr.elements[14] = -4.0008; vr.multiplyMatrices(pr, rot); u.vr.value.copy(vr); avion.lejos(vr); u.inv.value.copy(vr).invert(); const lz = rev.est.pintado > .004 ? rev.cuadro.lienzo(rt.width, rt.height) : rt; const n = rev.est.activo ? bordes : 2; if (rt.samples !== n) { rt.dispose(); rt.samples = n; } /* a coches y aviones les bastan dos muestras; a los rascacielos y globos, no */ const f = rev.malla || mFuera; if (f !== puesto) { if (puesto) esc.remove(puesto); esc.add(puesto = f); } R.setRenderTarget(lz); R.clear(); R.render(esc, camN); if (lz !== rt) rev.cuadro.pinta(lz, rt); },
   };
 }

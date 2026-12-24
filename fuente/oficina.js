@@ -72,7 +72,7 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
     return { x: c.t[0], y: c.t[1], z: c.t[2], az: c.az, el: c.el, inc, ld: Math.log(dist), cx, mx: c.mx ?? cx, sube: c.sube ?? (c.mx ? .12 : 0), sx: cx - .5, sy: (y0 + y1) / 2 - .5 - Math.tan((c.el - inc) * rad) / (2 * tan), tan, rx: c.rx ?? .5 + (cx - .5) * .6 };
   }
   const ajusta = (q, p) => { q.pos.set(...p.p); q.rot.set(...p.R.flat()); q.len.set(p.tx, p.ty, p.ox, p.oy); q.blobs = {}; q.mal = 0; return q; };
-  const crea = (n) => ajusta({ n, plano: datos.camaras[n] && plano(datos.camaras[n]), pos: new THREE.Vector3(), rot: new THREE.Matrix3(), len: new THREE.Vector4(), tex: {}, pide: {}, mezcla: null, dist: null, sucia: true }, datos.paradas[n]);
+  const crea = (n) => ajusta({ n, plano: datos.camaras[n] && plano(datos.camaras[n]), pos: new THREE.Vector3(), rot: new THREE.Matrix3(), len: new THREE.Vector4(), tex: {}, pide: {}, mezcla: null, dist: null, sucia: true, hecha: false, k: null, gen: 0 }, datos.paradas[n]);
   const paradas = Object.keys(datos.camaras).map(crea);
   // una vista más a mitad de cada viaje (v0 entre la primera y la segunda parada…): enseña de verdad lo que no ve ninguna de las dos
   const medias = paradas.slice(1).map((_, i) => datos.paradas['v' + i] && Object.assign(crea('v' + i), { ya: 0 })), todas = () => [...paradas, ...medias.filter(Boolean)];
@@ -105,23 +105,32 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
   mD.frustumCulled = false; escenaP.add(mD);
 
   const hace = (c) => { const v = K[c]; return Math.max(v.x, v.y, v.z) * (datos.escala[c] || 1) > .004; }; // ¿aporta algo esta luz ahora?
-  const lista = (q) => !!q.tex.alfa && CAPAS.every((c) => !hace(c) || q.tex[c]);
+  const completa = (q) => !!q.tex.alfa && CAPAS.every((c) => !hace(c) || q.tex[c]), lista = (q) => q.hecha || completa(q); // hecha: ya está mezclada, aunque haya soltado sus luces
+  let vivaT = 0, kAhora = null; const viva = () => est.reloj < vivaT || est.enc < 5 || !!est.mirar || ciudad.est.tormenta > .05; // la luz cambia, o está a punto: conviene tener las luces a mano
   let enCurso = 0, turnoG = Promise.resolve(); const avisos = [], cede = () => (turnoG = turnoG.then(() => new Promise((ok) => setTimeout(ok, 16)))); // las imágenes suben a la gráfica de una en una, para no dar tirones
   function carga(q, c) {
     if (q.pide[c]) return q.pide[c]; enCurso++;
-    return q.pide[c] = (async () => {
+    const g = q.gen; return q.pide[c] = (async () => {
       const b = q.blobs[c] ||= await baja(`${carpeta}${q.n}_${c}.avif`), im = await createImageBitmap(b, crudo); await cede();
-      if (!q.pide[c]) { im.close(); return; } R.initTexture(q.tex[c] = tex(im)); q.sucia = true;
-    })().catch((e) => { delete q.pide[c]; q.mal = (q.mal || 0) + 1; console.warn(e.message); }).finally(() => { enCurso--; avisos.splice(0).forEach((f) => f()); });
+      if (q.gen !== g) { im.close(); return; } R.initTexture(q.tex[c] = tex(im)); q.sucia = true;
+    })().catch((e) => { if (q.gen === g) delete q.pide[c]; q.mal = (q.mal || 0) + 1; console.warn(e.message); }).finally(() => { enCurso--; avisos.splice(0).forEach((f) => f()); });
   }
-  function suelta(q) { for (const c in q.tex) q.tex[c].dispose(); q.tex = {}; q.pide = {}; q.mezcla?.dispose(); q.dist?.dispose(); q.mezcla = q.dist = null; q.sucia = true; }
+  function libera(q) { for (const c in q.tex) q.tex[c].dispose(); q.tex = {}; q.pide = {}; q.gen++; } // se queda con la mezcla: ocupa la cuarta parte
+  function suelta(q) { libera(q); q.mezcla?.dispose(); q.dist?.dispose(); q.mezcla = q.dist = q.k = null; q.sucia = true; q.hecha = false; }
   /** Pide lo que falta empezando por la parada a la que se va, y suelta lo que queda lejos (la descarga se conserva comprimida). */
   function reparte(j, enUso = []) {
-    const poca = !!datos.paradas.fondo; // el móvil guarda menos vistas a la vez: tiene menos memoria
+    const poca = !!datos.paradas.fondo, v = viva(); // el móvil guarda menos vistas a la vez: tiene menos memoria
     const viaje = enUso.length > 1 && Math.abs(enUso[0] - enUso[1]) === 1 ? Math.min(...enUso) : j, orden = [paradas[j], ...enUso.map((k) => paradas[k]), base, medias[viaje], paradas[j + 1], paradas[j - 1], medias[j], medias[j - 1], ...(poca ? [] : [paradas[j + 2], medias[j + 1]])].filter((q, i, a) => q && a.indexOf(q) === i);
-    for (const q of orden) { if (q.mal > 4) continue; for (const c of ['alfa', ...CAPAS]) if (!q.pide[c] && (c === 'alfa' || hace(c))) { if (enCurso >= 4) return; carga(q, c); } }
-    paradas.forEach((q, k) => { if (Object.keys(q.pide).length && q !== base && !enUso.includes(k) && (k < j - 1 || k > j + (poca ? 1 : 2))) suelta(q); });
-    medias.forEach((q, k) => { if (q && Object.keys(q.pide).length && k !== viaje && (k < j - 1 || k > j + (poca ? 0 : 1))) { suelta(q); q.ya = 0; } });
+    const usa = (q) => q === base || q === medias[viaje] || enUso.some((k) => q === paradas[k]);
+    for (const q of orden) {
+      if (q.mal > 4 || (v && !usa(q) && q !== paradas[j] && q !== paradas[j + 1])) continue; // mientras cambia la luz, solo lo que hace falta ya
+      if (q.hecha && !q.sucia && !(v && usa(q))) { if (Object.keys(q.pide).length) libera(q); continue; }
+      if (!v && q.sucia && !usa(q) && completa(q)) { revuelve(q); libera(q); continue; } // se deja mezclada para cuando toque
+      for (const c of ['alfa', ...CAPAS]) if (!q.pide[c] && (c === 'alfa' || hace(c))) { if (enCurso >= 4) return; carga(q, c); }
+    }
+    const tiene = (q) => q.mezcla || Object.keys(q.pide).length;
+    paradas.forEach((q, k) => { if (tiene(q) && q !== base && !enUso.includes(k) && (k < j - 1 || k > j + (poca ? 1 : 2))) suelta(q); });
+    medias.forEach((q, k) => { if (q && tiene(q) && k !== viaje && (k < j - 1 || k > j + (poca ? 0 : 1))) { suelta(q); q.ya = 0; } });
   }
   /** Cambia de juego de imágenes (al girar el móvil o agrandar mucho la ventana). */
   async function otroJuego(otra) {
@@ -129,21 +138,24 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
     for (const q of new Set([...todas(), base])) suelta(q); carpeta = otra; datos.escala = d.escala; todas().forEach((q) => { ajusta(q, d.paradas[q.n]); q.ya = 0; });
     datos.paradas = d.paradas; base = d.paradas.fondo ? crea('fondo') : paradas[0]; await espera([i]);
   }
+  const UNO = { type: THREE.HalfFloatType, format: THREE.RedFormat, /* 16 bits: es lo que admiten también los iPhone */ depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter };
+  const uC = { f: N() }, mCopia = pase('uniform sampler2D f; void main(){ o = texelFetch(f, ivec2(gl_FragCoord.xy), 0); }', uC);
   function revuelve(q) { // junta las luces de una parada en una sola imagen
     const t0 = q.tex.alfa?.userData, t = Object.values(q.tex).find((x) => x.userData.ancho > (t0?.ancho || 0) - 1); if (!t) return;
     if (!q.mezcla) {
       q.mezcla = new THREE.WebGLRenderTarget(t.userData.ancho, t.userData.alto, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
-      q.dist = new THREE.WebGLRenderTarget(t.userData.ancho, t.userData.alto, /* tan fino como la imagen, o las siluetas salen a dientes */ { type: THREE.HalfFloatType, format: THREE.RedFormat, /* 16 bits: es lo que admiten también los iPhone */ minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
-      uD.p.value.copy(q.pos); uD.r.value.copy(q.rot); uD.l.value.copy(q.len); R.setRenderTarget(q.dist); R.setClearColor(0, 1); R.clear(); /* 0 = no hay nada: solo cielo */ R.render(escenaP, camO);
+      q.dist = new THREE.WebGLRenderTarget(t.userData.ancho, t.userData.alto, /* tan fino como la imagen, o las siluetas salen a dientes */ UNO);
+      uD.p.value.copy(q.pos); uD.r.value.copy(q.rot); uD.l.value.copy(q.len); const z = new THREE.WebGLRenderTarget(q.dist.width, q.dist.height, { ...UNO, depthBuffer: true }); // la profundidad solo hace falta un momento: no se guarda una por vista
+      R.setRenderTarget(z); R.setClearColor(0, 1); R.clear(); /* 0 = no hay nada: solo cielo */ R.render(escenaP, camO); uC.f.value = z.texture; R.setRenderTarget(q.dist); R.render(mCopia, camO); z.dispose();
     }
     uM.al.value = q.tex.alfa || negro;
     CAPAS.forEach((c, i) => { uM['t' + i].value = q.tex[c] || negro; uM['k' + i].value.copy(K[c]).multiplyScalar((datos.escala[q.n + '_' + c] || 0) * (c === 'neon' ? NEON_EN[q.n] ?? 1 : 1)); });
     uM.dz.value = q.dist.texture; uM.p.value.copy(q.pos); uM.r.value.copy(q.rot); uM.l.value.copy(q.len);
-    R.setRenderTarget(q.mezcla); R.render(mMezcla, camO); q.sucia = false;
+    R.setRenderTarget(q.mezcla); R.render(mMezcla, camO); q.sucia = false; q.k = kAhora; if (completa(q)) q.hecha = true; mezclado = true;
   }
 
   // ---------------------------------------------------------------- escena vista desde la cámara
-  const u = { lo: uLo, tam: uTam, vp: { value: new THREE.Matrix4() }, ojo: V3(), paso: { value: 0 }, fu: { value: ciudad.rt.texture }, bal: { value: ciudad.est.balance }, tam2: { value: new THREE.Vector2(1, 1) }, agua: { value: 0 }, hora: { value: 0 }, desenf: { value: 0 }, junto: { value: new THREE.Vector3() }, medio: { value: 0 } };
+  const u = { lo: uLo, tam: uTam, vp: { value: new THREE.Matrix4() }, ojo: V3(), paso: { value: 0 }, fu: { value: ciudad.rt.texture }, bal: { value: ciudad.est.balance }, tam2: { value: new THREE.Vector2(1, 1) }, agua: { value: 0 }, hora: { value: 0 }, desenf: { value: 0 }, junto: { value: new THREE.Vector3() }, medio: { value: 0 }, solo: { value: 0 } };
   for (const k of [0, 1, 2]) Object.assign(u, { ['m' + k]: N(), ['d' + k]: N(), ['p' + k]: V3(), ['r' + k]: { value: new THREE.Matrix3() }, ['l' + k]: { value: new THREE.Vector4() } });
   const FUERA = /* glsl */`
     uniform sampler2D fu; uniform vec2 tam2; uniform float desenf; uniform vec3 bal;
@@ -171,7 +183,7 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
     vertexShader: 'precision highp float;' + PROY + 'uniform mat4 vp; out vec3 w; void main(){ w = lo + position * tam; gl_Position = vp * vec4(w, 1.); }',
     fragmentShader: COMUN + /* glsl */`
       in vec3 w; out vec4 o;
-      uniform vec3 ojo, p0, p1, p2; uniform mat3 r0, r1, r2; uniform vec4 l0, l1, l2; uniform sampler2D m0, m1, m2, d0, d1, d2; uniform float paso, medio; uniform vec3 junto; // junto: lo lejos que está la cámara de donde se renderizó cada vista; medio: 1 si la tercera imagen es la de mitad de viaje, 0 si es la vista general
+      uniform vec3 ojo, p0, p1, p2; uniform mat3 r0, r1, r2; uniform vec4 l0, l1, l2; uniform sampler2D m0, m1, m2, d0, d1, d2; uniform float paso, medio, solo; uniform vec3 junto; // junto: lo lejos que está la cámara de donde se renderizó cada vista; medio: 1 si la tercera imagen es la de mitad de viaje, 0 si es la vista general
       ${FUERA} ${GOTAS}
       // proyecta el punto en una parada: coordenada y, en z, cuánto se ve desde allí (o un resto mínimo si es un color prestado de al lado)
       vec3 plana;
@@ -202,13 +214,15 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
         bool vidrio = abs(w.y - .872) < .0008; plana = cross(dFdx(w), dFdy(w)); plana /= max(length(plana), 1e-12);
         // en su sitio, la imagen es exacta. En el cristal vale también algo más lejos; en lo demás no, o las siluetas dejan un filo doble
         vec3 cer = vidrio ? 1. - smoothstep(.002, .032, junto) : 1. - smoothstep(.0004, .004, junto);
-        vec3 a = mira(p0, r0, l0, d0, vidrio, cer.x), b = mira(p1, r1, l1, d1, vidrio, cer.y), c2 = mira(p2, r2, l2, d2, vidrio, cer.z);
+        vec3 a = mira(p0, r0, l0, d0, vidrio, cer.x), b = mira(p1, r1, l1, d1, vidrio, cer.y), c2 = vec3(.5, .5, 0.);
         // la vista general rellena lo que no ve ninguna de las dos paradas
         // con vista de mitad de viaje se pasa de la salida a ella y de ella a la llegada; las que no tocan solo rellenan lo que falte
         float ta = mix(1. - paso, max(1. - 2. * paso, .004), medio), tb = mix(paso, max(2. * paso - 1., .004), medio), tc = mix(.0025, max(1. - abs(2. * paso - 1.), .0025), medio);
+        if (medio > 0. || ta * a.z + tb * b.z < .8) c2 = mira(p2, r2, l2, d2, vidrio, cer.z); // si las otras dos ya lo ven, no hace falta la tercera
         float wa = ta * (a.z + 1e-6 * dentro(a.xy)), wb = tb * (b.z + 1e-6 * dentro(b.xy)), wc = tc * c2.z + 1e-6;
         vec4 c = (texture(m0, a.xy) * wa + texture(m1, b.xy) * wb + texture(m2, c2.xy) * wc) / (wa + wb + wc);
         if (vidrio) c *= mix(1., max(max(a.z, b.z), c2.z), smoothstep(0., .02, paso * (1. - paso)));
+        if (solo > .5) { o = vec4(c.rgb, c.a < .995 ? c.a : 1.); return; } // sin lo de fuera, que se pone aparte
         vec3 f = c.rgb;
         if (c.a < .995) {
           vec3 e; if (vidrio && agua > .01) { vec4 g = gotas(w.xz); e = mix(fuera(vec2(0.)), textureLod(fu, 1. - abs(1. - abs(gl_FragCoord.xy / tam2 - g.xy * vec2(.055, .10))), 0.).rgb * bal * (.62 + .5 * g.w), g.z); } else e = fuera(vec2(0.));
@@ -219,6 +233,18 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
   });
   const malla = new THREE.Mesh(geo, mat); malla.frustumCulled = false; const escena = new THREE.Scene(); escena.add(malla);
   const mFondo = pase(FUERA + 'void main(){ o = vec4(fuera(vec2(0.)), 1.); }', u);
+  // con la cámara quieta la mesa no cambia: se guarda dibujada y en cada fotograma solo se le pone detrás la ciudad
+  const guardada = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+  const mJunta = pase(FUERA + 'uniform sampler2D me; void main(){ vec4 q = texelFetch(me, ivec2(gl_FragCoord.xy), 0); o = vec4(q.a < .9999 ? q.rgb + (1. - q.a) * fuera(vec2(0.)) : q.rgb, 1.); }', { ...u, me: { value: guardada.texture } });
+  const bulto = new THREE.Mesh(geo, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, colorWrite: false, uniforms: u, vertexShader: 'precision highp float;' + PROY + 'uniform mat4 vp; void main(){ gl_Position = vp * vec4(lo + position * tam, 1.); }', fragmentShader: 'precision highp float; out vec4 o; void main(){ o = vec4(0.); }' })), escenaQ = new THREE.Scene(); // solo profundidad, para las pantallas
+  bulto.frustumCulled = false; bulto.renderOrder = 1; mJunta.renderOrder = 2; escenaQ.add(bulto, mJunta);
+  let mezclado = false, antes = null, hechaCon = null; const igual = (a, b) => !!a && !!b && a.every((v, i) => typeof v === 'number' ? Math.abs(v - b[i]) < 1e-5 : v === b[i]);
+  function mesa() {
+    const s = [...u.vp.value.elements, u.paso.value, u.medio.value, ...u.junto.value.toArray(), u.m0.value, u.m1.value, u.m2.value], quieta = igual(s, antes) && !mezclado; antes = s; if (mezclado) hechaCon = null; mezclado = false;
+    if (!quieta || u.agua.value > .01) { hechaCon = null; R.setRenderTarget(rt); R.clear(); R.render(mFondo, camO); R.render(escena, cam); return quieta; } // con lluvia, las gotas del cristal doblan lo de fuera
+    if (!igual(s, hechaCon)) { u.solo.value = 1; R.setRenderTarget(rt); R.setClearColor(0, 0); R.clear(); R.render(escena, cam); R.setClearColor(0, 1); u.solo.value = 0; uC.f.value = rt.texture; R.setRenderTarget(guardada); R.render(mCopia, camO); hechaCon = s; }
+    R.setRenderTarget(rt); R.clear(); R.render(escenaQ, camO); return true;
+  }
 
   // ---------------------------------------------------------------- pantallas de los aparatos: se dibujan de verdad y son nítidas a cualquier distancia
   const TALLA = { movil: [640, 1386], monitor: [1600, 907], portatil: [1280, 800], tpv: [1280, 785], macbook: calidad < 1 ? [1120, 728] : [1600, 1040], movil2: [640, 1386], radar_txt: [640, 236], lector: [232, 312], crt: [1024, 782], reloj: [512, 180], radar: calidad < 1 ? [384, 384] : [512, 512], pulsera: [400, 479] };
@@ -359,12 +385,13 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
 
   // ---------------------------------------------------------------- cámara
   const cam = new THREE.PerspectiveCamera(28, 1, .05, 60), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(); cam.up.set(0, 0, 1);
-  let W = 0, H = 0, esc = 1, anchoL = 0, altoL = 0;
+  let W = 0, H = 0, esc = 1, anchoL = 0, altoL = 0; const TOPE = 5.2e6; /* las imágenes de la oficina tienen 4,9 millones de píxeles: dibujar más no enseña más */
   function mide() {
-    const c = lienzo.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2) * esc; W = Math.max(2, Math.round(c.width)) || innerWidth; H = Math.max(2, Math.round(c.height)) || innerHeight; if (lienzo.parentElement === document.body) { W = innerWidth; H = innerHeight; }
+    const c = lienzo.parentElement.getBoundingClientRect(); let dpr = Math.min(devicePixelRatio || 1, 2); W = Math.max(2, Math.round(c.width)) || innerWidth; H = Math.max(2, Math.round(c.height)) || innerHeight; if (lienzo.parentElement === document.body) { W = innerWidth; H = innerHeight; }
+    dpr = Math.min(dpr, Math.sqrt(TOPE / (W * H))) * esc; const suaves = W * H * dpr * dpr > 4.2e6 ? 2 : 4; if (rt.samples !== suaves) { rt.dispose(); rt.samples = suaves; } // con píxeles tan pequeños bastan dos muestras por borde
     R.setPixelRatio(dpr); R.setSize(W, H, false); const a = W / H; anchoL = a > 16 / 9 ? W : H * 16 / 9; altoL = anchoL * 9 / 16; // lienzo 16:9 que cubre la ventana
-    const w = Math.round(W * dpr), h = Math.round(H * dpr); rt.setSize(w, h); br.forEach((b, i) => b.setSize(Math.max(4, Math.round(w / 4 / 2.4 ** i)), Math.max(4, Math.round(h / 4 / 2.4 ** i))));
-    const ppg = Math.max(w, h * 16 / 9) / (2 * Math.tan(14 * rad) * 16 / 9) * rad; u.tam2.value.set(w, h); u.ppg = ppg; ciudad.mide(w, h, ppg); if (ext) ext.mide(W, H, w, h);
+    const w = Math.round(W * dpr), h = Math.round(H * dpr); rt.setSize(w, h); guardada.setSize(w, h); hechaCon = null; br.forEach((b, i) => b.setSize(Math.max(4, Math.round(w / 4 / 2.4 ** i)), Math.max(4, Math.round(h / 4 / 2.4 ** i))));
+    const ppg = Math.max(w, h * 16 / 9) / (2 * Math.tan(14 * rad) * 16 / 9) * rad; u.tam2.value.set(w, h); u.ppg = ppg; ciudad.mide(w, h, ppg, suaves); if (ext) ext.mide(W, H, w, h);
   }
   const junta = (A, B, k) => { const o = {}; for (const c of CAMPOS) o[c] = mezcla(A[c], B[c], k); return o; };
   function zambullida() { // de frente a la pantalla del PC antiguo hasta que la llena toda
@@ -452,24 +479,26 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
     K.lampara.setScalar(2.3 * sube(.12, .9, lampara) * ya('lampara') * parpa); K.pantalla.setScalar(mezcla(.55, .72, lampara) * suave(tope((est.enc - 1.1) / 2)));
     K.neon.setScalar(mezcla(1.25, 1.05, lampara)); uM.on.value.set(...[3.0, 3.5, 4.0].map((t0, i) => { const t = est.enc - t0; return t <= 0 ? 0 : t > .6 || !est.vk ? 1 : Math.sin(t * 47 + i * 2) * Math.sin(t * 21 + i) > -.12 ? .92 : .07; })); // primero CVclick; cada uno titubea al prender
     brilloP = mezcla(1.5, .62, lampara); luzH.value.set(0xffffff).multiplyScalar(.30 + .52 * tope(f)); uV.k.value = .35 + .5 * f;
-    uX.halo.value = .045 + .10 * X.niebla; paradas.forEach((q) => { q.sucia = true; });
+    uX.halo.value = .045 + .10 * X.niebla; 
+    kAhora = [...CAPAS.flatMap((c) => K[c].toArray()), ...uM.on.value.toArray()]; let cambia = false; // solo se vuelve a mezclar lo que de verdad ha cambiado de luz
+    for (const q of new Set([...todas(), base])) if (!q.hecha || !q.k.every((v, i) => Math.abs(v - kAhora[i]) < .004)) { q.sucia = true; cambia ||= q.hecha; } if (cambia) vivaT = est.reloj + 2.5;
   }
   let ultima = '', turno = 0;
   /** Dibuja un fotograma. quieto = sin movimiento (reduced-motion). */
   function pinta(dt, quieto) {
-    est.reloj += dt; if (est.fase === 'fuera' || est.fase === 'funde') { uX.t.value += 1; uX.halo.value = .05 + .10 * ciudad.est.niebla; fuera(dt, quieto); uX.sep.value = est.fase === 'fuera' ? viejo(ext.epoca) : 0; return revela(); } uX.sep.value = 0;
+    est.reloj += dt; if (est.fase === 'fuera' || est.fase === 'funde') { uX.t.value += 1; uX.halo.value = .05 + .10 * ciudad.est.niebla; fuera(dt, quieto); uX.sep.value = est.fase === 'fuera' ? viejo(ext.epoca) : 0; const s = Object.values(ext.est.p); est.mueve = !igual(s, antes) || est.fase !== 'fuera' || est.vela > 0 || ext.viajando || ciudad.est.cambia; antes = s; hechaCon = null; return revela(); } uX.sep.value = 0;
     u.hora.value = quieto ? 3 : est.reloj % 3000; ciudad.paso(dt, est.reloj, quieto); u.agua.value = ciudad.est.lluvia;
     const X = ciudad.est, firma = [X.brillo, X.exterior.r, X.exterior.b, X.rayo, X.niebla, X.nublado, Math.min(est.enc, 5)].map((v) => v.toFixed(3)).join(); if (firma !== ultima) { luz(); ultima = firma; } // solo se vuelve a mezclar si la luz ha cambiado
     const { a, b, k, meta } = objetivo(dt), A = paradas[a], B = paradas[b];
     if (!(turno++ % 6)) reparte(meta, [a, b]);
-    const M = Math.abs(a - b) === 1 && !est.foco && !est.mir && est.crt < 0 && est.sal < 0 && medias[Math.min(a, b)]; for (const q of [A, B, base, M]) if (q && q.sucia && q.tex.alfa) revuelve(q);
+    const M = Math.abs(a - b) === 1 && !est.foco && !est.mir && est.crt < 0 && est.sal < 0 && medias[Math.min(a, b)]; for (const q of [A, B, base, M]) if (q && q.sucia && (q.hecha ? completa(q) : q.tex.alfa)) revuelve(q);
     const la = A.mezcla && lista(A), lb = B.mezcla && lista(B), pone = (z, q) => { u['m' + z].value = q.mezcla?.texture || negro; u['d' + z].value = q.dist?.texture || negro; u['p' + z].value.copy(q.pos); u['r' + z].value.copy(q.rot); u['l' + z].value.copy(q.len); };
     pone(0, la ? A : base); pone(1, lb ? B : la ? A : base); const lm = M && la && lb && M.mezcla && lista(M); pone(2, lm && k > .002 ? M : base); if (M) M.ya = lm ? Math.min(1, quieto || !est.vk ? 1 : M.ya + dt * 3) : 0;
     { const r = lm ? M.ya * sube(.002, .04, k) : 0; u.medio.value = r * r * (3 - 2 * r); } // parada o casi, lo que falte lo sigue poniendo la vista general
     const resto = .03 * Math.min(1, Math.hypot(est.ox, est.oy) * 2 + (est.p ? .6 : 0)); u.paso.value = !la && lb ? 1 : mezcla(resto, 1 - resto, k); paseo(dt, quieto); camara(act); // si la cámara se aparta un poco asoman trozos que esta parada no veía: los pone la otra
     { const d = Math.exp(act.ld), c = (p) => p.distanceTo(cam.position) / d; u.junto.value.set(c(u.p0.value), c(u.p1.value), lm && k > .002 ? c(u.p2.value) : 1); }
-    u.desenf.value = tope(.030 * Math.sqrt(2 / Math.exp(act.ld)), .012, .06) * u.ppg; uX.t.value += 1; pantallas(dt, quieto); objetos(dt, quieto); ciudad.pinta(cam); if (est.epoA || est.epo > 0) epoca(dt, quieto);
-    R.setRenderTarget(rt); R.clear(); R.render(mFondo, camO); R.render(escena, cam); R.render(escenaA, cam); R.render(escenaH, cam);
+    u.desenf.value = tope(.030 * Math.sqrt(2 / Math.exp(act.ld)), .012, .06) * u.ppg; uX.t.value += 1; uX.grano.value = mezcla(uX.grano.value, grano * (est.mueve ? 1 : .7), 1 - Math.exp(-dt * 4)); /* a menos fotogramas el grano se nota más */ pantallas(dt, quieto); objetos(dt, quieto); ciudad.pinta(cam); if (est.epoA || est.epo > 0) epoca(dt, quieto);
+    const quieta = mesa(); R.render(escenaA, cam); R.render(escenaH, cam); est.mueve = !quieta || est.enc < 5 || ciudad.est.cambia || est.envio >= 0 || est.crt >= 0 || est.sal >= 0 || (est.epo > 0 && est.epo < 1) || !!(est.epoA && ext && ext.viajando);
     revela();
   }
   function revela() {

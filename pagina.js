@@ -210,8 +210,9 @@
     prota = nuevo ? nuevo.dato : null; pintaVivo(); rotulo();
   }
   function rotulo() { if (!prota) return; var q = V.fraseRuta(lang, rutaP); avi.firstElementChild.innerHTML = esc(V.nombre(prota, rutaP)) + (q ? '<small>' + esc(q) + '</small>' : ''); }
+  var visto = -1, vistoF = -1;
   function sigueAvion() {
-    fotog = requestAnimationFrame(sigueAvion); var ok = false;
+    fotog = requestAnimationFrame(sigueAvion); if (E && E.cuadros === visto) return; visto = E ? E.cuadros : -1; var ok = false; // solo cuando la escena se ha vuelto a dibujar
     if (E && prota && CON_CIELO[donde] && elegido && !document.querySelector('dialog[open]')) {
       var a = E.avionesALaVista().filter(function (x) { return x.id === prota.id; })[0];
       if (a && !a.detras && !a.tapado && a.x > 0 && a.x < innerWidth && a.y > 104 && a.y < innerHeight * .75) {
@@ -255,7 +256,7 @@
   }
   function acercaA(px, py) { var q = X.quien(px, py); if (!q) return; tocado(); marcaSitio(null); var p = X.est.p; X.vuela(X.limita({ x: q.x, y: q.y, z: q.z, d: Math.max(190, p.d * .5), az: p.az, el: Math.max(p.el, 14) }), 1.6); }
   function rotulosFuera() {
-    cuadroF = requestAnimationFrame(rotulosFuera); if (!X) return; var W = innerWidth, H = innerHeight;
+    cuadroF = requestAnimationFrame(rotulosFuera); if (!X || E.cuadros === vistoF) return; vistoF = E.cuadros; var W = innerWidth, H = innerHeight;
     if (marca) { var a = X.enPantalla(marca.x, marca.y, marca.z), w = fFicha.offsetWidth, h = fFicha.offsetHeight, ve = !a.detras && a.x > -40 && a.x < W + 40 && a.y > 20 && a.y < H + 60; fFicha.style.visibility = ve ? '' : 'hidden'; fFicha.style.transform = 'translate(' + Math.min(W - w - 10, Math.max(10, a.x - w / 2)).toFixed(1) + 'px,' + Math.max(74, a.y - h - 28).toFixed(1) + 'px)'; }
     var l = X.aviones.filter(function (v) { return v.dato && v.d < 45000 && v.p[2] > v.d * .012; }).map(function (v) { return { v: v, s: X.avionEnPantalla(v.p) }; }).filter(function (q) { return !q.s.detras && q.s.x > 8 && q.s.x < W - 130 && q.s.y > 76 && q.s.y < H - 190; }).slice(0, 4);
     while (fAv.children.length < l.length) fAv.appendChild(document.createElement('span')); while (fAv.children.length > l.length) fAv.lastChild.remove();

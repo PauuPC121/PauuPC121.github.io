@@ -175,9 +175,10 @@ export function creaRevolucion({ R, u, pase, trae, baja, carpeta, datos, camO, c
   }
   const rampa = (a, b, v) => { const q = tope((v - a) / (b - a)); return q * q * (3 - 2 * q); }, MATIZ = { selva: [.94, 1.05, .88], arena: [1.16, .92, .68], ovni: [.80, .86, .95], nevada: [1.02, 1.06, 1.12], agua: [.95, 1.02, 1.04], futuro: [.97, 1.02, 1.06] };
   function paso(dt, tt, quieto) {
-    if (!est.activo) return; const Q = est.quiere; T += dt;
+    if (!est.activo) { est.cambia = false; return; } const Q = est.quiere; T += dt;
     if (est.onda) { uI.frente.value += dt * (.30 + .16 * uI.frente.value); if (uI.frente.value > 1.75) { est.onda = false; uI.frente.value = 9; } }
     for (const k of EFECTOS) { const v = Q[k] || 0, k1 = quieto ? 99 : k === 'agua' || k === 'arena' ? (v > am[k] ? .46 : 1.1) : k === 'cuadro' ? 1.5 : v > am[k] ? (T > .5 ? .75 : 0) : 1.6; am[k] = muelle(am[k], v, k1, dt); if (!v && am[k] < .004) am[k] = 0; }
+    est.cambia = est.onda || EFECTOS.some((k) => Math.abs((Q[k] || 0) - am[k]) > .02);
     const niv = (k) => { const [a, b] = NIVEL[k], f = am[k]; return f ? a + (b - a) * f ** .55 : 0; }; uI.nivelA.value = niv('agua'); uI.nivelS.value = niv('arena');
     const M = [1, 1, 1]; for (const k in MATIZ) for (let i = 0; i < 3; i++) M[i] *= 1 + (MATIZ[k][i] - 1) * am[k]; est.matiz = M; est.coches = 1 - rampa(.05, .3, max(am.agua, am.arena, am.selva, am.bloques, am.futuro));
     const p = am.flor, h = am.otono; uI.copoC.value.set(...(p >= h ? [1.25, .72, .86] : [1.05, .42, .10]), max(p, h) * .22); if (obj) obj.paso(dt, tt, am, quieto); est.pintado = am.cuadro;

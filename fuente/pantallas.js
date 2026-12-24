@@ -188,30 +188,30 @@ export function correo(x, w, h, m, T, cursor) {
 }
 
 // TPV: tres años de trabajo cobrados línea a línea. Cada tecla lleva el color de su área, el mismo que su línea del tique. q = 0..1
-const AREA = { Flutter: 0, Dart: 0, Angular: 1, TypeScript: 1, Nx: 1, Java: 2, Grails: 2, MySQL: 2, Liquibase: 2 }, TINTE = ['#3ecfb0', '#ff8d5c', '#7ba2ff', '#d9a7ff'];
+const AREA = { Flutter: 0, Dart: 0, Angular: 1, TypeScript: 1, Nx: 1, Java: 2, Grails: 2, MySQL: 2, Liquibase: 2 }, TINTE = ['#3ecfb0', '#ff8a70', '#ece6dc', '#a8a29b'];
 export function tpv(x, w, h, T, q) {
-  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1a212b'); g.addColorStop(1, '#10151c'); x.fillStyle = g; x.fillRect(0, 0, w, h);
-  const m = 34; x.textBaseline = 'middle'; x.fillStyle = '#ffc878'; caja(x, m, 27, 46, 46, 13); x.fill(); // tique dentro del distintivo
-  x.fillStyle = '#1a212b'; x.beginPath(); x.moveTo(m + 13, 37); x.lineTo(m + 33, 37); x.lineTo(m + 33, 63); x.lineTo(m + 29.7, 60); x.lineTo(m + 26.4, 63); x.lineTo(m + 23, 60); x.lineTo(m + 19.7, 63); x.lineTo(m + 16.4, 60); x.lineTo(m + 13, 63); x.closePath(); x.fill(); x.fillStyle = '#ffc878'; x.fillRect(m + 17, 43, 12, 3); x.fillRect(m + 17, 50, 8, 3);
-  x.fillStyle = '#fff'; x.font = `600 35px ${SANS}`; x.fillText(T.titulo, m + 64, 51); x.textAlign = 'right'; x.font = `500 27px ${SANS}`; x.fillStyle = '#9fb0c3'; x.fillText(T.fechas, w - m, 51); x.textAlign = 'left';
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#232224'); g.addColorStop(1, '#151416'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const m = 34; x.textBaseline = 'middle'; x.fillStyle = '#fbf9f4'; caja(x, m, 27, 46, 46, 13); x.fill(); // tique dentro del distintivo
+  x.fillStyle = '#1c1b1d'; x.beginPath(); x.moveTo(m + 13, 37); x.lineTo(m + 33, 37); x.lineTo(m + 33, 63); x.lineTo(m + 29.7, 60); x.lineTo(m + 26.4, 63); x.lineTo(m + 23, 60); x.lineTo(m + 19.7, 63); x.lineTo(m + 16.4, 60); x.lineTo(m + 13, 63); x.closePath(); x.fill(); x.fillStyle = '#fbf9f4'; x.fillRect(m + 17, 43, 12, 3); x.fillRect(m + 17, 50, 8, 3);
+  x.fillStyle = '#fff'; x.font = `600 35px ${SANS}`; x.fillText(T.titulo, m + 64, 51); x.textAlign = 'right'; x.font = `500 27px ${SANS}`; x.fillStyle = '#b8b3ad'; x.fillText(T.fechas, w - m, 51); x.textAlign = 'left';
   const cols = 3, hu = 16, gy = 102, gw = (w * .595 - m - 2 * hu) / cols, gh = (h - gy - m - 3 * hu) / 4;
   T.stack.forEach((s, i) => {
     const c = TINTE[AREA[s] ?? 3], cx = m + (i % cols) * (gw + hu), cy = gy + Math.floor(i / cols) * (gh + hu), an = i === T.stack.length - 1 ? gw + (cols - 1 - i % cols) * (gw + hu) : gw, on = lim(q * (T.stack.length + 1) - i), p = on > 0 && on < 1 ? Math.sin(on * Math.PI) : 0;
     x.save(); if (p) { x.translate(cx + an / 2, cy + gh / 2); x.scale(1 - .035 * p, 1 - .035 * p); x.translate(-cx - an / 2, -cy - gh / 2); }
-    x.fillStyle = '#242e3a'; caja(x, cx, cy, an, gh, 18); x.fill(); x.save(); caja(x, cx, cy, an, gh, 18); x.clip(); x.globalAlpha = on >= 1 ? .26 : .85 * p + .10; x.fillStyle = c; x.fillRect(cx, cy, an, gh); x.globalAlpha = 1; x.fillRect(cx, cy, 8, gh); x.restore();
+    x.fillStyle = '#302e31'; caja(x, cx, cy, an, gh, 18); x.fill(); x.save(); caja(x, cx, cy, an, gh, 18); x.clip(); x.globalAlpha = on >= 1 ? .26 : .85 * p + .10; x.fillStyle = c; x.fillRect(cx, cy, an, gh); x.globalAlpha = 1; x.fillRect(cx, cy, 8, gh); x.restore();
     x.fillStyle = '#fff'; x.font = `600 30px ${SANS}`; x.fillText(s, cx + 30, cy + gh - 36);
-    if (on >= 1) { x.fillStyle = c; x.beginPath(); x.arc(cx + an - 34, cy + 34, 16, 0, 7); x.fill(); x.strokeStyle = '#10151c'; x.lineWidth = 4.5; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(cx + an - 41, cy + 35); x.lineTo(cx + an - 36, cy + 40); x.lineTo(cx + an - 27, cy + 29); x.stroke(); }
+    if (on >= 1) { x.fillStyle = c; x.beginPath(); x.arc(cx + an - 34, cy + 34, 16, 0, 7); x.fill(); x.strokeStyle = '#151416'; x.lineWidth = 4.5; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(cx + an - 41, cy + 35); x.lineTo(cx + an - 36, cy + 40); x.lineTo(cx + an - 27, cy + 29); x.stroke(); }
     x.restore();
   });
   // el tique
   const tx = w * .622, tw = w - tx - m, th = h - gy - m, pie = 112, papel = th - pie - hu;
   x.fillStyle = '#fbf9f4'; x.beginPath(); x.roundRect(tx, gy, tw, papel - 12, [18, 18, 0, 0]); x.fill(); x.beginPath(); x.moveTo(tx, gy + papel - 13); for (let i = 0, n = 22; i <= n; i++) x.lineTo(tx + tw * i / n, gy + papel - (i % 2 ? 0 : 13)); x.closePath(); x.fill();
   let y = gy + 58; T.lineas.forEach((l, i) => {
-    const a = suave((q - .15 - i * .24) / .06); if (a > 0) { x.globalAlpha = a; x.fillStyle = TINTE[i]; x.beginPath(); x.arc(tx + 38, y, 10, 0, 7); x.fill(); x.fillStyle = '#1a212b'; let f = 31; x.font = `600 ${f}px ${SANS}`; const an = x.measureText(l).width, cabe = tw - 62 - 26; if (an > cabe) x.font = `600 ${f * cabe / an}px ${SANS}`; x.fillText(l, tx + 62, y + 1); x.globalAlpha = 1; }
+    const a = suave((q - .15 - i * .24) / .06); if (a > 0) { x.globalAlpha = a; x.fillStyle = i === 2 ? '#8d867c' : TINTE[i]; /* el crema no se ve sobre el papel */ x.beginPath(); x.arc(tx + 38, y, 10, 0, 7); x.fill(); x.fillStyle = '#1c1b1d'; let f = 31; x.font = `600 ${f}px ${SANS}`; const an = x.measureText(l).width, cabe = tw - 62 - 26; if (an > cabe) x.font = `600 ${f * cabe / an}px ${SANS}`; x.fillText(l, tx + 62, y + 1); x.globalAlpha = 1; }
     y += 46; x.strokeStyle = '#d8d3c8'; x.lineWidth = 2.5; x.setLineDash([7, 7]); x.beginPath(); x.moveTo(tx + 26, y); x.lineTo(tx + tw - 26, y); x.stroke(); x.setLineDash([]); y += 46;
   });
   codigo(x, tx + 28, gy + papel - 118, tw - 56, 74);
-  const co = q > .86, py = gy + th - pie; x.fillStyle = co ? '#ffc878' : '#2c3745'; caja(x, tx, py, tw, pie, 20); x.fill(); x.fillStyle = co ? '#1a212b' : '#9fb0c3'; x.font = `600 38px ${SANS}`; x.fillText(T.total, tx + 30, py + pie / 2 + 1);
+  const co = q > .86, py = gy + th - pie; x.fillStyle = co ? '#3ecfb0' : '#353336'; caja(x, tx, py, tw, pie, 20); x.fill(); x.fillStyle = co ? '#1c1b1d' : '#b8b3ad'; x.font = `600 38px ${SANS}`; x.fillText(T.total, tx + 30, py + pie / 2 + 1);
   if (co) { x.textAlign = 'right'; x.font = `600 48px ${SANS}`; x.fillText(T.anios, tx + tw - 30, py + pie / 2 + 1); x.textAlign = 'left'; } x.textBaseline = 'alphabetic';
 }
 

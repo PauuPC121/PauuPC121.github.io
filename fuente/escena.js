@@ -30,7 +30,7 @@ export async function crear({ lienzo, reducido = false, textos, alFallar, desde 
   const O = await creaOficina({ lienzo, textos, carpeta: `${capas}${puesto}/`, mallaEn: capas, ciudadEn: capas + (chico ? 'ciudad-m/' : 'ciudad/'), calidad: chico ? .6 : 1, desde: n(desde), grano: Q.get('grano') === '0' ? 0 : 1, directo });
   const { est, ciudad } = O; est.p = {}; est.meseta = 0; est.msg = { name: '', email: '', reason: '', message: '' };
   let on = false, activo = true, vivo = true, mx = 0, my = 0, ant = 0, cuadros = 0, seg = 0, lento = 0, bien = 0, espera = 8, subio = -1e9, rendido = 0;
-  const m = (v, o, k, dt) => v + (o - v) * (1 - Math.exp(-k * dt));
+  const m = (v, o, k, dt) => (Math.abs(o - v) < 2e-4 ? o : v + (o - v) * (1 - Math.exp(-k * dt)));
 
   function cuadro(dt) {
     if (on) est.enc += dt * (reducido ? 20 : 1); est.vk = reducido && est.crt < 0 ? 0 : 6.5;
@@ -45,9 +45,16 @@ export async function crear({ lienzo, reducido = false, textos, alFallar, desde 
     else if (fps < 9 && O.escala <= .55) { if (++rendido > 10) para(); }
     else { rendido = 0; if (O.escala < 1 && fps > 54) { lento = 0; if (++bien > espera) { O.escala = Math.min(1, O.escala / .85); bien = 0; subio = ahora; } } }
   }
+  // Cuántos fotogramas se dibujan: al moverse, entre 58 y 115 por segundo aunque el monitor vaya a más; quieta, unos 30, que para nubes, coches y aviones basta; con otra ventana delante, unos 15.
+  let hz = 60, antR = 0, pintados = 0, despierto = 0; const pasos = [], despierta = () => { despierto = performance.now() + 500; };
+  for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchmove', 'scroll', 'resize', 'focus']) addEventListener(e, despierta, { passive: true, capture: true });
+  function cada(ahora) { // uno de cada cuántos refrescos del monitor se dibuja
+    const d = ahora - antR; antR = ahora; if (d > 1 && d < 100 && pasos.push(d) >= 40) { hz = tope(1000 / pasos.sort((a, b) => a - b)[20], 30, 480); pasos.length = 0; }
+    const n = Math.max(1, Math.floor(hz / 58)); return est.mueve !== false || ahora < despierto ? n : Math.max(n, Math.round(hz / (reducido ? 2 : document.hasFocus() ? 30 : 15)));
+  }
   function bucle(ahora) {
-    if (!vivo) return; requestAnimationFrame(bucle); const dt = Math.min(.1, (ahora - ant) / 1000); ant = ahora; if (!activo || document.hidden) return;
-    cuadro(Math.min(dt, .05)); mideRitmo(ahora, dt);
+    if (!vivo) return; requestAnimationFrame(bucle); const n = cada(ahora); if (!activo || document.hidden) { ant = ahora; return; } if (ahora - ant < (n - .5) * 1000 / hz) return; // por tiempo y no por cuenta: un fotograma lento no retrasa al siguiente
+    const dt = Math.min(.1, (ahora - ant) / 1000), deprisa = n <= Math.max(1, Math.floor(hz / 58)); ant = ahora; pintados++; cuadro(Math.min(dt, .07)); if (deprisa) mideRitmo(ahora, dt); else cuadros = seg = 0; // en reposo no se juzga al equipo: va despacio a propósito
   }
   // al girar el móvil o agrandar la ventana puede hacer falta otro juego de imágenes
   let cita = 0, cambiando = false;
@@ -99,6 +106,6 @@ export async function crear({ lienzo, reducido = false, textos, alFallar, desde 
     ventanaEn: O.ventanaEn, sitios: O.SITIOS,
     // para grabar vídeos y miniaturas fotograma a fotograma
     manual() { vivo = false; }, paso(dt) { cuadro(dt); }, estado: est, malla: O.malla, cielo: { est: ciudad.est }, lista: (...ids) => O.espera(ids.map(n)),
-    info: () => ({ juego: puesto, escala: O.escala, tam: O.tam, enCurso: O.enCurso, bytes: pesos.reduce((a, b) => a + b[1], 0) }), _: O,
+    get cuadros() { return pintados; }, info: () => ({ hz: Math.round(hz), mueve: est.mueve, juego: puesto, escala: O.escala, tam: O.tam, enCurso: O.enCurso, bytes: pesos.reduce((a, b) => a + b[1], 0) }), _: O,
   };
 }
