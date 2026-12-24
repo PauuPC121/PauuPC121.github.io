@@ -1,4 +1,5 @@
 // Intermediario de vuelos: los servicios públicos de posiciones no dejan leerlos desde otra web.
+// También une la web con el móvil que ha escaneado su QR (clase Sala, más abajo).
 // Pide solo la zona de Barcelona, guarda la respuesta 15 s y devuelve lo justo. No usa claves ni guarda datos de nadie.
 const LAT = 41.3985, LON = 2.17, MILLAS = 60, SEGUNDOS = 15;
 const FUENTES = [
@@ -28,11 +29,33 @@ export async function vuelos(pide = fetch) {
   return null;
 }
 
+const deja = (o, env) => PERMITIDO.test(o) || !!(env && env.OTRAS) && env.OTRAS.split(' ').includes(o); // OTRAS: más webs, separadas por espacios; se pone en Cloudflare, no aquí
 let memo = null; // última respuesta en esta instancia
 
+/** Una sala une una pantalla con los móviles que han escaneado su QR. Pasa mensajes cortos de un lado a otro y no guarda ni registra nada. */
+const LARGO = 600, MANDOS = 6, RITMO = 40; // letras por mensaje, móviles por sala y mensajes cada 5 s de cada uno
+export class Sala {
+  constructor(ctx) { this.ctx = ctx; ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); }
+  fetch(req) {
+    const papel = new URL(req.url).searchParams.get('p') === 'pantalla' ? 'pantalla' : 'mando', ya = this.ctx.getWebSockets(papel);
+    if (papel === 'pantalla') ya.forEach((w) => w.close(4000, 'otra pantalla')); else if (ya.length >= MANDOS) return new Response(null, { status: 429 });
+    const [suyo, mio] = Object.values(new WebSocketPair()); this.ctx.acceptWebSocket(mio, [papel]); mio.serializeAttachment({ papel, n: 0, t: 0 }); this.avisa(null); return new Response(null, { status: 101, webSocket: suyo });
+  }
+  avisa(menos) { // cada lado sabe si el otro está
+    const de = (p) => this.ctx.getWebSockets(p).filter((w) => w !== menos && w.readyState === 1), P = de('pantalla'), M = de('mando'), dice = (l, m) => l.forEach((w) => { try { w.send(JSON.stringify(m)); } catch (e) { /* se está cerrando */ } }); dice(P, { k: 'mandos', n: M.length }); dice(M, { k: 'pantalla', v: P.length > 0 });
+  }
+  webSocketMessage(ws, m) {
+    if (typeof m !== 'string' || m.length > LARGO || m[0] !== '{') return; const a = ws.deserializeAttachment(), t = Date.now(); if (t - a.t > 5000) { a.t = t; a.n = 0; } if (++a.n > RITMO) return; ws.serializeAttachment(a);
+    for (const w of this.ctx.getWebSockets(a.papel === 'mando' ? 'pantalla' : 'mando')) try { w.send(m); } catch (e) { /* se está cerrando */ }
+  }
+  webSocketClose(ws) { this.avisa(ws); }
+  webSocketError(ws) { this.avisa(ws); }
+}
+
 export default {
-  async fetch(req) {
-    const o = req.headers.get('origin') || '', cab = { 'content-type': 'application/json; charset=utf-8', vary: 'Origin', ...(PERMITIDO.test(o) ? { 'access-control-allow-origin': o } : {}) };
+  async fetch(req, env) {
+    const sala = new URL(req.url).pathname.match(/^\/sala\/([\w-]{16})$/); if (sala) return req.headers.get('upgrade') === 'websocket' && deja(req.headers.get('origin') || '', env) ? env.SALA.get(env.SALA.idFromName(sala[1])).fetch(req) : new Response(null, { status: 403 });
+    const o = req.headers.get('origin') || '', cab = { 'content-type': 'application/json; charset=utf-8', vary: 'Origin', ...(deja(o, env) ? { 'access-control-allow-origin': o } : {}) };
     if (req.method !== 'GET') return new Response(null, { status: 405, headers: cab });
     if (!memo || Date.now() - memo.t > SEGUNDOS * 1000) {
       const d = await vuelos();

@@ -87,8 +87,15 @@ export async function crear({ lienzo, reducido = false, textos, alFallar, desde 
     mirar(v) { est.mirar = v; if (v) { est.foco = null; prepara().catch(() => 0); } },
     /** Lo que entiende la red de una frase (ia.js). ahora = { tiempo, cambios }. */
     async piensa(frase, ahora) { const r = await prepara(); return decide(r(frase), ahora, frase); },
-    /** Cambia la ciudad de la ventana: { agua: 1, globos: .5 }; {} la deja como es. La promesa se cumple cuando empieza a cambiar. */
+    /** Cambia la ciudad de la ventana: { flor: 1, globos: .5 }; {} la deja como es. La promesa se cumple cuando empieza a cambiar. */
     transforma: (cambios) => ciudad.rev.transforma(cambios, reducido),
+    /** Lleva la ciudad a otro año del pasado (null = hoy). Usa la ciudad en 3D, que se baja la primera vez: avisa(0..1) = lo que lleva. */
+    async epoca(y, avisa = () => 0) {
+      est.pideE = y; if (y == null) { if (O.ext) O.ext.aEpoca(null, reducido); return true; }
+      const x = await O.trae(avisa, chico || O.escala < 1 || (ritmo && ritmo < 50)); avisa(1); if (est.pideE !== y) return false; if (!est.epoA) x.aEpoca(null, true); est.epoA = true; x.aEpoca(y, reducido); return true;
+    },
+    /** De cada 100 edificios de hoy, cuántos estaban en pie ese año. */
+    enPie(y) { const x = O.ext; if (!x) return null; let n = 0, m = 0; for (let i = 0; i < x.medidos; i++) { const f = x.fichas[i]; if (f && f.anio) { m++; if (f.anio <= y) n++; } } return Math.round(100 * n / m); },
     ventanaEn: O.ventanaEn, sitios: O.SITIOS,
     // para grabar vídeos y miniaturas fotograma a fotograma
     manual() { vivo = false; }, paso(dt) { cuadro(dt); }, estado: est, malla: O.malla, cielo: { est: ciudad.est }, lista: (...ids) => O.espera(ids.map(n)),

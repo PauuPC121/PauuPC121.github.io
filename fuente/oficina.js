@@ -244,7 +244,7 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
   const APARATOS = { puntual: { a: 'tpv', tono: 24 }, parkingking: { a: 'movil', tono: 212 }, extraelocal: { a: 'monitor', tono: 160 }, mindai: { a: datos.pantallas.movil2 ? 'movil2' : 'movil', tono: 292 }, prospector: { a: 'monitor', tono: 262 }, webs: { a: 'portatil', img: 'webs' }, inventario: { a: 'lector' } };
   const cual = (n) => paradas.findIndex((q) => q.n === n), D_ = datos.camaras, cerca = (n, mas) => ({ i: cual(n), plano: plano({ ...D_[n], ...mas }) });
   const CERCAS = { movil: cerca('vekral', datos.pantallas.movil2 && { t: [-1.385, -.10, .095], w: .38, h: .22 }), movil2: cerca('vekral', { t: [-1.02, -.09, .095], w: .38, h: .22 }), monitor: cerca('promptnow'), portatil: cerca('cvclick'), tpv: cerca('experiencia', { d: [.46, .08, .985, .96], mx: .74 }), lector: cerca('experiencia', { t: [1.02, -.03, .12], w: .52, h: .33, d: [.50, .08, .97, .95], mx: .735 }) };
-  const est = { s: desde, ox: 0, oy: 0, enc: 0, reloj: 0, msg: {}, msgV: 0, grados: null, libre: null, p: null, foco: null, fase: null, mirar: false, mir: 0, sal: -1, vela: 0, alSalir: null, alVolver: null, crt: -1, sentido: 1, corte: false, durCrt: 1.7, fin: null, envio: -1, pas: 0, vk: 0, meseta: .22 };
+  const est = { s: desde, ox: 0, oy: 0, enc: 0, reloj: 0, msg: {}, msgV: 0, grados: null, libre: null, p: null, foco: null, fase: null, mirar: false, mir: 0, sal: -1, vela: 0, epo: 0, epoA: false, alSalir: null, alVolver: null, crt: -1, sentido: 1, corte: false, durCrt: 1.7, fin: null, envio: -1, pas: 0, vk: 0, meseta: .22 };
 
   // ---------------------------------------------------------------- lo que se mueve: currículums que salen del portátil, mensaje enviado y vapor del café
   const escenaH = new THREE.Scene(), eje = (k, c, v) => v.setFromMatrixColumn(pant[k].m.value, c), centro = Object.fromEntries(Object.keys(pant).map((k) => [k, new THREE.Vector3().setFromMatrixPosition(pant[k].m.value)]));
@@ -348,11 +348,12 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
   const br = [0, 1, 2, 3].map(() => new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, depthBuffer: false }));
   const uB = { f: N(), e: { value: new THREE.Vector2() }, k: { value: 0 } };
   const mBaja = pase('uniform sampler2D f; uniform vec2 e; uniform float k; void main(){ vec3 c = min(texture(f, v).rgb, k) * .25; for (int i = 0; i < 4; i++) { float a = float(i) * 1.5708 + .785; c += min(texture(f, v + vec2(cos(a), sin(a)) * e * 1.6).rgb, k) * .125; c += min(texture(f, v + vec2(cos(a + .785), sin(a + .785)) * e * 3.).rgb, k) * .0625; } o = vec4(c, 1.); }', uB);
-  const uX = { f: { value: rt.texture }, b0: { value: br[0].texture }, b1: { value: br[1].texture }, b2: { value: br[2].texture }, b3: { value: br[3].texture }, halo: { value: .1 }, t: { value: 0 }, grano: { value: grano } };
-  const mFin = pase(AGX + /* glsl */`uniform sampler2D f, b0, b1, b2, b3; uniform float halo, t, grano;
+  const uX = { f: { value: rt.texture }, b0: { value: br[0].texture }, b1: { value: br[1].texture }, b2: { value: br[2].texture }, b3: { value: br[3].texture }, halo: { value: .1 }, sep: { value: 0 }, t: { value: 0 }, grano: { value: grano } };
+  const mFin = pase(AGX + /* glsl */`uniform sampler2D f, b0, b1, b2, b3; uniform float halo, t, grano, sep;
     float az(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
     void main(){ vec3 c = texture(f, v).rgb; vec3 g = texture(b0, v).rgb * .22 + texture(b1, v).rgb * .26 + texture(b2, v).rgb * .28 + texture(b3, v).rgb * .24;
       c = mix(c, g, halo); vec2 q = (v - .5) * vec2(1., .8); c *= 1. - .55 * dot(q, q);
+      if (sep > 0.) c = mix(c, dot(c, vec3(.2126, .7152, .0722)) * vec3(1.12, .97, .74), sep);
       vec3 x = agx(c, 1.16, 1.18); float l = dot(x, vec3(.3, .6, .1)), n = az(gl_FragCoord.xy + 5.588 * mod(t, 64.)) - .5;
       o = vec4(x + n * grano * mix(.020, .008, l), 1.); }`, uX);
 
@@ -377,10 +378,17 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
   // mirador: junto a la ventana pero dentro de la oficina, para ver bien cómo cambia la ciudad
   function mirador() { const pie = W < H; return { x: .30, y: .87, z: .98, az: pie ? 3.5 : 9.5, el: pie ? 7 : 2.6, inc: pie ? 7 : 2.6, ld: Math.log(pie ? 1.0 : 1.06), cx: .5, mx: .5, sube: 0, sx: 0, sy: 0, tan: Math.tan((pie ? 24 : 16) * rad), rx: .5, ...est.prueba }; }
   function trae(avisa, ligera = calidad < 1) { return pidiendo ||= creaExplora({ R, baja, carpeta: mallaEn + 'explora/', ciudad, movil: ligera, avisa }).then(async (e) => { e.mide(W, H, rt.width, rt.height); await e.lista(); return (ext = e); }).catch((e) => { pidiendo = null; throw e; }); }
+  // el pasado se ve también desde la oficina: la ciudad en 3D, con la cámara de la ventana, ocupa el sitio de la imagen de fuera
+  const viejo = (y) => { const k = tope((1990 - y) / 80); return .86 * k * k * (3 - 2 * k); }, uEp = { f: { value: rt.texture }, a: { value: 0 }, sep: { value: 0 } }, mEp = pase('uniform sampler2D f; uniform float a, sep; void main(){ vec3 c = texture(f, v).rgb; o = vec4(mix(c, dot(c, vec3(.2126, .7152, .0722)) * vec3(1.12, .97, .74), sep), a); }', uEp); mEp.material.transparent = true;
+  function epoca(dt, quieto) {
+    if (est.epoA && ext && ext.viaje.va == null && ext.viaje.t > .72) est.epoA = false; // a la vuelta, la imagen de hoy entra cuando la ciudad ya casi lo es
+    est.epo = tope(est.epo + (est.epoA && ext ? dt / .9 : -dt / 1.2) * (quieto ? 100 : 1)); if (!est.epo) return;
+    ext.est.calma = quieto; ext.pinta(rt, dt, est.reloj, cam); uEp.a.value = est.epo * est.epo * (3 - 2 * est.epo); uEp.sep.value = viejo(ext.epoca); R.setRenderTarget(ciudad.rt); R.render(mEp, camO);
+  }
   const cuenta = (fn) => { const g = est[fn]; est[fn] = null; if (g) g(); };
   function fuera(dt, quieto) { // un fotograma estando fuera
     ciudad.paso(dt, est.reloj, quieto); ext.est.calma = quieto; ext.pinta(rt, dt, est.reloj);
-    if (est.fase === 'funde') { est.vela = Math.min(1, est.vela + (quieto ? 1 : dt / .45)); camara(cristal()); ciudad.pinta(cam); if (est.vela >= 1) { est.fase = 'entra'; est.sal = 1; ciudad.est.fuera = false; act = null; } } else est.vela = Math.max(0, est.vela - (quieto ? 1 : dt / .8));
+    if (est.fase === 'funde') { est.vela = Math.min(1, est.vela + (quieto ? 1 : dt / .45)); camara(cristal()); ciudad.pinta(cam); if (est.epoA) { est.epo = 1; epoca(0, quieto); } if (est.vela >= 1) { est.fase = 'entra'; est.sal = 1; ciudad.est.fuera = false; act = null; } } else est.vela = Math.max(0, est.vela - (quieto ? 1 : dt / .8));
     if (est.vela > 0) { uVela.a.value = est.vela * est.vela * (3 - 2 * est.vela); R.setRenderTarget(rt); R.render(mVela, camO); }
   }
   function objetivo(dt) {
@@ -449,7 +457,7 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
   let ultima = '', turno = 0;
   /** Dibuja un fotograma. quieto = sin movimiento (reduced-motion). */
   function pinta(dt, quieto) {
-    est.reloj += dt; if (est.fase === 'fuera' || est.fase === 'funde') { uX.t.value += 1; uX.halo.value = .05 + .10 * ciudad.est.niebla; fuera(dt, quieto); return revela(); }
+    est.reloj += dt; if (est.fase === 'fuera' || est.fase === 'funde') { uX.t.value += 1; uX.halo.value = .05 + .10 * ciudad.est.niebla; fuera(dt, quieto); uX.sep.value = est.fase === 'fuera' ? viejo(ext.epoca) : 0; return revela(); } uX.sep.value = 0;
     u.hora.value = quieto ? 3 : est.reloj % 3000; ciudad.paso(dt, est.reloj, quieto); u.agua.value = ciudad.est.lluvia;
     const X = ciudad.est, firma = [X.brillo, X.exterior.r, X.exterior.b, X.rayo, X.niebla, X.nublado, Math.min(est.enc, 5)].map((v) => v.toFixed(3)).join(); if (firma !== ultima) { luz(); ultima = firma; } // solo se vuelve a mezclar si la luz ha cambiado
     const { a, b, k, meta } = objetivo(dt), A = paradas[a], B = paradas[b];
@@ -460,7 +468,7 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
     { const r = lm ? M.ya * sube(.002, .04, k) : 0; u.medio.value = r * r * (3 - 2 * r); } // parada o casi, lo que falte lo sigue poniendo la vista general
     const resto = .03 * Math.min(1, Math.hypot(est.ox, est.oy) * 2 + (est.p ? .6 : 0)); u.paso.value = !la && lb ? 1 : mezcla(resto, 1 - resto, k); paseo(dt, quieto); camara(act); // si la cámara se aparta un poco asoman trozos que esta parada no veía: los pone la otra
     { const d = Math.exp(act.ld), c = (p) => p.distanceTo(cam.position) / d; u.junto.value.set(c(u.p0.value), c(u.p1.value), lm && k > .002 ? c(u.p2.value) : 1); }
-    u.desenf.value = tope(.030 * Math.sqrt(2 / Math.exp(act.ld)), .012, .06) * u.ppg; uX.t.value += 1; pantallas(dt, quieto); objetos(dt, quieto); ciudad.pinta(cam);
+    u.desenf.value = tope(.030 * Math.sqrt(2 / Math.exp(act.ld)), .012, .06) * u.ppg; uX.t.value += 1; pantallas(dt, quieto); objetos(dt, quieto); ciudad.pinta(cam); if (est.epoA || est.epo > 0) epoca(dt, quieto);
     R.setRenderTarget(rt); R.clear(); R.render(mFondo, camO); R.render(escena, cam); R.render(escenaA, cam); R.render(escenaH, cam);
     revela();
   }

@@ -1,6 +1,7 @@
 // La red que entiende lo que se le pide a la Barcelona de la ventana. La entrena ia_entrena.py y se ejecuta aquí, en el navegador: lo que se escribe no se envía a ninguna parte.
 export const TIEMPOS = { sol: 'despejado', nubes: 'nubes', cubierto: 'cubierto', lluvia: 'lluvia', tormenta: 'tormenta', niebla: 'niebla', nieve: 'nieve' };
-export const CAMBIOS = ['agua', 'selva', 'gaudi', 'futuro', 'ovni', 'globos', 'cuadro', 'bloques', 'arena', 'flor', 'otono', 'arcoiris'];
+export const CAMBIOS = ['selva', 'gaudi', 'futuro', 'globos', 'cuadro', 'bloques', 'flor', 'otono', 'arcoiris'];
+const CATASTROFES = ['agua', 'arena', 'ovni']; // la red las reconoce, pero la ciudad no las hace: aquí no se destruye nada
 
 const limpia = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 function casilla(s, n) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; return ((h ^ (h >>> 15)) >>> 0) % n; }
@@ -20,12 +21,13 @@ export function red(buf) {
   };
 }
 
-// De las probabilidades a lo que hay que hacer. «ahora» = { tiempo, cambios: { agua: 1, … } }, lo que ya está puesto.
+// De las probabilidades a lo que hay que hacer. «ahora» = { tiempo, cambios: { flor: 1, … } }, lo que ya está puesto.
 const QUITAR = /\b(quita\w*|sin|fuera|elimina\w*|borra\w*|no (quiero|haya|hi hagi|vull|more|mas|mes)|desapare\w*|saca\w*|para de|que pare|basta|sense|treu\w*|fora|esborra\w*|prou|que pari|remove|without|delete|don t want|take away|get rid|stop|clear)\b/;
 export function decide(p, ahora, frase = '') {
   const L = [...Object.keys(TIEMPOS), ...CAMBIOS].map((k) => [k, p[k]]).sort((a, b) => b[1] - a[1]), si = L.filter(([, v]) => v > .5).slice(0, 4), [duda, vale] = L[0], base = { visto: si.map(([k, v]) => ({ k, v })) };
   const otra = ['real', 'sorpresa', 'noche'].map((k) => [k, p[k]]).sort((a, b) => b[1] - a[1])[0];
   if (otra[1] > .5 && otra[1] > vale) return { ...base, tipo: otra[0], visto: [{ k: otra[0], v: otra[1] }] };
+  if (!si.length && Math.max(...CATASTROFES.map((k) => p[k])) > .5) return { ...base, tipo: 'calma' };
   if (!si.length) return { ...base, tipo: 'nada', duda: vale > .2 ? duda : null };
   const t = si.filter(([k]) => TIEMPOS[k]), c = si.filter(([k]) => !TIEMPOS[k]), fuerza = p.poco > .5 ? .45 : 1, cambios = { ...ahora.cambios };
   // para quitar algo tienen que coincidir la red y la palabra

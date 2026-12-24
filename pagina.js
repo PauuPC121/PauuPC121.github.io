@@ -40,7 +40,7 @@
     }).join('');
     ataLista(); if (E) { E.idioma(lang); escribe(); }
     if (ficha.open) llenaFicha(abierta);
-    pintaVivo(); pintaFuera(); pintaMirador();
+    pintaVivo(); pintaFuera(); pintaMirador(); pintaQR();
     requestAnimationFrame(medir);
   }
   $$('[data-lang]').forEach(function (b) {
@@ -248,6 +248,7 @@
   function desmarca() { marca = null; if (X) X.est.sel = -1; fFicha.classList.remove('on'); }
   function pulsa(px, py) {
     tocado(); var q = X.quien(px, py); if (!q) return desmarca();
+    if (q.id >= 0 && X.fichas[q.id] && pasada() && X.fichas[q.id].anio > puestoP.epoca) return desmarca(); // entonces aún no estaba
     if (q.id >= 0 && X.fichas[q.id]) { var f = X.fichas[q.id]; marca = { f: f, x: f.x, y: f.y, z: f.z, medido: q.id < X.medidos }; X.est.sel = q.id; }
     else { var s = X.D.sitios, k = Object.keys(s).filter(function (k) { return q.z > s[k][2] + 6 && Math.hypot(q.x - s[k][0], q.y - s[k][1]) < 75; })[0]; if (!k) return desmarca(); X.est.sel = -1; marca = { sitio: k, x: s[k][0], y: s[k][1], z: s[k][2] + s[k][3] }; }
     llenaMarca(); fFicha.classList.add('on'); track('city-building');
@@ -293,37 +294,49 @@
   })();
 
   /* ---------- junto a la ventana: cambiar el tiempo y pedirle a la IA que transforme la ciudad (fuente/ia.js entiende la frase y fuente/revolucion.js cambia la ciudad) */
-  var bMira = $('#mirar'), pideA = $('#mi-frase'), dice = $('#mi-dice'), hazlo = $('#mi-hazlo'), ideas = $('#mi-ideas'), puestoP = { tiempo: null, cambios: {} }, respuesta = null, turnoP = 0, ultimaS = -1;
+  var bMira = $('#mirar'), pideA = $('#mi-frase'), dice = $('#mi-dice'), hazlo = $('#mi-hazlo'), ideas = $('#mi-ideas'), puestoP = { tiempo: null, cambios: {}, epoca: null }, respuesta = null, turnoP = 0, ultimaS = -1;
   var CIELOS = [null, 'despejado', 'nubes', 'lluvia', 'tormenta', 'niebla', 'nieve'];
-  var SORPRESAS = [['agua', 'globos', 'despejado'], ['futuro', 'nubes'], ['gaudi', 'arcoiris', 'nubes'], ['ovni', 'tormenta'], ['flor', 'globos', 'despejado'], ['selva', 'niebla'], ['cuadro', 'nubes'], ['bloques', 'nubes'], ['arena', 'ovni', 'despejado'], ['agua', 'selva', 'nubes'], ['otono', 'globos', 'nubes'], ['futuro', 'agua', 'nubes']];
+  var EPOCAS = [1900, 1930, 1960, 1992, null, 2060, 2150, 3000], CIELO_IA = ['sol', 'nubes', 'cubierto', 'lluvia', 'tormenta', 'niebla', 'nieve'], cargaE = 1, Q = window.Mando;
+  var SORPRESAS = [[1900, 'nubes'], [1930, 'niebla'], [1960, 'despejado'], [3000, 'nubes'], ['futuro', 'globos', 'despejado'], ['futuro', 'nubes'], ['gaudi', 'arcoiris', 'nubes'], ['flor', 'globos', 'despejado'], ['selva', 'arcoiris', 'nubes'], ['cuadro', 'nubes'], ['bloques', 'nubes'], ['otono', 'globos', 'nubes'], ['futuro', 'flor', 'nubes']];
   function nombreDe(k) { var m = ('|' + t('ia.names')).match(new RegExp('\\|' + k + ':([^|]+)')); return m ? m[1] : k; }
   function lista(l) { return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' ' + (lang === 'es' && /^(<b>)?h?i(?!e)/i.test(l[l.length - 1]) ? 'e' : t('live.and')) + ' ' + l[l.length - 1]; }
+  function pasada() { return !!puestoP.epoca && puestoP.epoca < Q.HOY; }
+  function diceEpoca(y) { if (y > Q.HOY) return V.texto(lang, 'ep.fut', { y: y }); var p = cargaE < 1 ? null : E.enPie(y); return p == null ? V.texto(lang, 'ep.go', { y: y }) + (cargaE > 0 && cargaE < 1 ? ' ' + Math.round(cargaE * 100) + ' %' : '') : V.texto(lang, 'ep.past', { y: y, p: p }); }
   function pintaDice() {
     var r = respuesta, x = r && r.visto ? lista(r.visto.map(function (v) { return '<b>' + esc(nombreDe(v.k)) + '</b><i>' + Math.min(99, Math.round(v.v * 100)) + '&nbsp;%</i>'; })) : '';
-    dice.innerHTML = !r ? esc(t('ia.start')) : r.tipo === 'pon' ? V.texto(lang, 'ia.got', { x: x }) : r.tipo === 'quita' ? V.texto(lang, 'ia.gone', { x: x }) : r.tipo === 'nada' && r.duda ? V.texto(lang, 'ia.maybe', { x: '<b>' + esc(nombreDe(r.duda)) + '</b>' }) : esc(t({ piensa: 'ia.think', nada: 'ia.none', noche: 'ia.night', real: 'ia.real', error: 'ia.err' }[r.tipo] || 'ia.start'));
-    $('#mi-real').hidden = !puestoP.tiempo && !Object.keys(puestoP.cambios).length;
+    dice.innerHTML = !r ? esc(t('ia.start')) : r.tipo === 'epoca' ? esc(diceEpoca(r.y)) : r.tipo === 'pon' ? V.texto(lang, 'ia.got', { x: x }) : r.tipo === 'quita' ? V.texto(lang, 'ia.gone', { x: x }) : r.tipo === 'nada' && r.duda ? V.texto(lang, 'ia.maybe', { x: '<b>' + esc(nombreDe(r.duda)) + '</b>' }) : esc(t({ piensa: 'ia.think', nada: 'ia.none', calma: 'ia.calm', noche: 'ia.night', real: 'ia.real', error: 'ia.err' }[r.tipo] || 'ia.start'));
+    $('#mi-real').hidden = !puestoP.tiempo && !puestoP.epoca && !Object.keys(puestoP.cambios).length; $('.mi-nota').textContent = t(pasada() ? 'ep.note' : 'ia.priv');
+    $$('#mi-epoca button').forEach(function (b, i) { b.setAttribute('aria-pressed', EPOCAS[i] === puestoP.epoca ? 'true' : 'false'); }); cuenta();
     $$('#mi-cielo button').forEach(function (b, i) { b.setAttribute('aria-pressed', (CIELOS[i] || null) === puestoP.tiempo ? 'true' : 'false'); });
   }
   function pintaMirador() {
     var l = t('ia.s').split('|'); ideas.innerHTML = '<button type="button" class="azar">' + esc(t('ia.any')) + '</button>' + l.map(function (x) { return '<button type="button">' + esc(x) + '</button>'; }).join('');
+    $('#mi-epoca').innerHTML = EPOCAS.map(function (y) { return '<button type="button">' + (y || esc(t('ep.now'))) + '</button>'; }).join('');
     $('#mi-cielo').innerHTML = t('ia.w').split('|').map(function (x) { return '<button type="button">' + esc(x) + '</button>'; }).join(''); pintaDice();
   }
   function aplicaP() { // pone en la escena lo que hay en puestoP
     V.cambia(puestoP.tiempo); var c = Object.assign({}, puestoP.cambios); if (puestoP.tiempo === 'nieve') c.nevada = 1; // si se pide que nieve, también cuaja
-    return E.transforma(c).catch(function (e) { console.error(e); respuesta = { tipo: 'error' }; pintaDice(); });
+    var y = pasada() ? puestoP.epoca : null; raiz.classList.toggle('otra-epoca', !!puestoP.epoca); cargaE = y ? 0 : 1;
+    return Promise.all([E.transforma(y ? {} : c), E.epoca(y, function (k) { if (y === puestoP.epoca) { cargaE = k; pintaDice(); } })]).catch(function (e) { console.error(e); respuesta = { tipo: 'error' }; pintaDice(); });
+  }
+  function ponEpoca(y, tiempo, mas) { // un año; null = hoy
+    y = y == null ? null : Q.ajusta(y); if (y === Q.HOY) y = null; turnoP++; hazlo.removeAttribute('aria-busy'); puestoP = { tiempo: tiempo === undefined ? puestoP.tiempo : tiempo, epoca: y, cambios: y > Q.HOY ? Object.assign(Q.futuro(y), mas) : {} };
+    respuesta = y ? { tipo: 'epoca', y: y } : puestoP.tiempo ? null : { tipo: 'real' }; track('year-' + (y || 'now')); var a = aplicaP(); pintaDice(); return a;
   }
   function pidePor(frase) {
     frase = frase.trim(); if (!frase || !E) return; var n = ++turnoP; respuesta = { tipo: 'piensa' }; pintaDice(); hazlo.setAttribute('aria-busy', 'true');
     E.piensa(frase, puestoP).then(function (r) {
-      if (n !== turnoP) return; if (r.tipo === 'sorpresa') return sorprende(); respuesta = r; track('ai-' + (r.tipo === 'pon' ? r.visto.map(function (v) { return v.k; }).join('-') : r.tipo));
-      if (r.tipo === 'pon' || r.tipo === 'quita') puestoP = { tiempo: r.tiempo, cambios: r.cambios }; else if (r.tipo === 'real') puestoP = { tiempo: null, cambios: {} }; else return pintaDice();
+      if (n !== turnoP) return; if (r.tipo === 'sorpresa') return sorprende(); var y = Q.anio(frase), ve = (r.visto || []).map(function (v) { return v.k; }), mas = {};
+      if (y) { var seguro = r.tipo === 'pon' ? r.visto.filter(function (v) { return v.v > .8; }).map(function (v) { return v.k; }) : []; seguro.forEach(function (k) { if (r.cambios[k] && k !== 'futuro') mas[k] = r.cambios[k]; }); return ponEpoca(y, seguro.some(function (k) { return CIELO_IA.indexOf(k) >= 0; }) ? r.tiempo : undefined, mas); } // el año manda; de lo demás solo se suma lo que ha entendido con seguridad
+      respuesta = r; track('ai-' + (r.tipo === 'pon' ? r.visto.map(function (v) { return v.k; }).join('-') : r.tipo));
+      if (r.tipo === 'pon' || r.tipo === 'quita') puestoP = { tiempo: r.tiempo, cambios: r.cambios, epoca: ve.every(function (k) { return CIELO_IA.indexOf(k) >= 0; }) ? puestoP.epoca : null }; else if (r.tipo === 'real') puestoP = { tiempo: null, cambios: {}, epoca: null }; else return pintaDice();
       pintaDice(); return aplicaP();
     }).catch(function (e) { console.error(e); if (n === turnoP) { respuesta = { tipo: 'error' }; pintaDice(); } }).then(function () { if (n === turnoP) hazlo.removeAttribute('aria-busy'); });
   }
   function sorprende() {
     var i; do i = Math.floor(Math.random() * SORPRESAS.length); while (i === ultimaS); ultimaS = i; turnoP++; hazlo.removeAttribute('aria-busy'); track('ai-surprise');
-    var c = {}, w = null; SORPRESAS[i].forEach(function (k) { if (CIELOS.indexOf(k) > 0) w = k; else c[k] = 1; }); puestoP = { tiempo: w, cambios: c }; pideA.value = '';
-    var NOM = { despejado: 'sol' }, l = Object.keys(c).concat(w).map(function (k) { return '<b>' + esc(nombreDe(NOM[k] || k)) + '</b>'; }); respuesta = null; pintaDice(); dice.innerHTML = lista(l).replace(/^<b>(.)/, function (m, x) { return '<b>' + x.toUpperCase(); }) + '.'; aplicaP();
+    var c = {}, w = null; if (SORPRESAS[i][0] > 0) { pideA.value = ''; return ponEpoca(SORPRESAS[i][0], SORPRESAS[i][1]); } SORPRESAS[i].forEach(function (k) { if (CIELOS.indexOf(k) > 0) w = k; else c[k] = 1; }); puestoP = { tiempo: w, cambios: c, epoca: null }; pideA.value = '';
+    var NOM = { despejado: 'sol' }, l = Object.keys(c).concat(w).map(function (k) { return '<b>' + esc(nombreDe(NOM[k] || k)) + '</b>'; }); respuesta = null; pintaDice(); dice.innerHTML = lista(l).replace(/^<b>(.)/, function (m, x) { return '<b>' + x.toUpperCase(); }) + '.'; cuenta(); aplicaP();
   }
   function teclado() { var v = window.visualViewport; mi.style.setProperty('--teclado', (v && M ? Math.max(0, innerHeight - v.height - v.offsetTop) : 0).toFixed(0) + 'px'); }
   function mira() {
@@ -331,14 +344,15 @@
     E.mirar(true); dentro(false); raiz.classList.add('mira'); pintaDice(); mi.hidden = false; requestAnimationFrame(function () { mi.classList.add('on'); });
     if (matchMedia('(pointer:fine)').matches) pideA.focus({ preventScroll: true }); else $('#mi-volver').focus({ preventScroll: true }); try { history.pushState({ mira: 1 }, ''); } catch (e) {}
   }
-  function cierra() { if (!M) return; M = false; if (E) { E.mirar(false); E.raton(0, 0); } raiz.classList.remove('mira'); mi.classList.remove('on'); setTimeout(function () { if (!M) mi.hidden = true; }, 600); dentro(true); bMira.focus({ preventScroll: true }); }
+  function cierra() { if (!M) return; M = false; if (pasada() && matchMedia('(pointer:coarse)').matches) ponEpoca(null); /* en un móvil, el pasado solo mientras se mira */ if (E) { E.mirar(false); E.raton(0, 0); } raiz.classList.remove('mira'); mi.classList.remove('on'); setTimeout(function () { if (!M) mi.hidden = true; }, 600); dentro(true); bMira.focus({ preventScroll: true }); }
   function dejaDeMirar() { if (history.state && history.state.mira) history.back(); else cierra(); }
   bMira.addEventListener('click', mira); $('#mi-volver').addEventListener('click', dejaDeMirar);
   $('#mi-panel').addEventListener('submit', function (e) { e.preventDefault(); if (matchMedia('(pointer:coarse)').matches) pideA.blur(); pidePor(pideA.value); });
   ideas.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.classList.contains('azar')) return sorprende(); pideA.value = b.textContent; pidePor(b.textContent); setTimeout(function () { ideas.appendChild(b); ideas.scrollLeft = 0; }, 260); }); // la que se usa pasa al final y asoman otras
   mi.addEventListener('wheel', function (e) { var f = e.target.closest('.mi-fila'); if (f && !e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); f.scrollLeft += e.deltaY; } }, { passive: false });
-  $('#mi-cielo').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var i = $$('#mi-cielo button').indexOf(b); puestoP.tiempo = CIELOS[i]; if (!respuesta || !respuesta.visto) respuesta = null; track('weather-' + (CIELOS[i] || 'live')); pintaDice(); aplicaP(); });
-  $('#mi-real').addEventListener('click', function () { turnoP++; puestoP = { tiempo: null, cambios: {} }; respuesta = { tipo: 'real' }; pideA.value = ''; pintaDice(); aplicaP(); pideA.focus({ preventScroll: true }); });
+  $('#mi-epoca').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { pideA.value = ''; ponEpoca(EPOCAS[$$('#mi-epoca button').indexOf(b)]); } });
+  $('#mi-cielo').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var i = $$('#mi-cielo button').indexOf(b); puestoP.tiempo = CIELOS[i]; if (!respuesta || !(respuesta.visto || respuesta.y)) respuesta = null; track('weather-' + (CIELOS[i] || 'live')); pintaDice(); aplicaP(); });
+  $('#mi-real').addEventListener('click', function () { turnoP++; puestoP = { tiempo: null, cambios: {}, epoca: null }; respuesta = { tipo: 'real' }; pideA.value = ''; pintaDice(); aplicaP(); pideA.focus({ preventScroll: true }); });
   addEventListener('keydown', function (e) { if (M && !X && !saliendo && e.key === 'Escape') { e.preventDefault(); dejaDeMirar(); } });
   (function () { // con el dedo se arrastra para mirar a los lados; con el ratón basta con moverlo
     var rx = 0, ry = 0, p = null; mi.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' && !e.target.closest('button,.mi-panel')) p = e; });
@@ -346,6 +360,26 @@
     ['pointerup', 'pointercancel'].forEach(function (k) { mi.addEventListener(k, function () { p = null; }); });
     if (window.visualViewport) ['resize', 'scroll'].forEach(function (k) { visualViewport.addEventListener(k, teclado); });
   })();
+
+  /* ---------- el QR: un móvil hace de mando (mando.html). Todo lo que llega de él pasa por las mismas funciones que los botones de aquí */
+  var enlace = null, mandos = 0, citaC = 0, sitioQR = matchMedia('(min-width:1081px) and (min-height:620px) and (pointer:fine)');
+  function cuenta() { if (!enlace || !mandos || citaC) return; citaC = setTimeout(function () { citaC = 0; enlace.manda({ k: 'estado', l: lang, tiempo: puestoP.tiempo, epoca: puestoP.epoca, cambios: Object.keys(puestoP.cambios).length, dice: respuesta || puestoP.tiempo ? dice.textContent.replace(/(\D)(\d+\s%)/g, '$1 $2').replace(/  +/g, ' ').slice(0, 200) : '' }); }, 120); }
+  function pintaQR() { $$('[data-qr]').forEach(function (q) { q.classList.toggle('con', mandos > 0); q.querySelector('b').textContent = t(mandos ? 'qr.on' : 'qr.t'); q.querySelector('span').textContent = t(mandos ? 'qr.ons' : 'qr.s'); }); }
+  function llega(m) {
+    if (m.k === 'mandos') { var n = m.n | 0; if (n > mandos && !M && !X && E) mira(); mandos = n; pintaQR(); return cuenta(); }
+    if (!E || !E.epoca) return; if (m.k === 'hola') return cuenta(); if (!M && !X) mira();
+    if (m.k === 'epoca') { pideA.value = ''; ponEpoca(m.v > 0 ? +m.v : null); }
+    else if (m.k === 'tiempo') { var i = CIELOS.indexOf(m.v || null); if (i >= 0) $$('#mi-cielo button')[i].click(); }
+    else if (m.k === 'frase') { pideA.value = String(m.v || '').slice(0, 140); pidePor(pideA.value); }
+    else if (m.k === 'azar') sorprende(); else if (m.k === 'real') $('#mi-real').click();
+  }
+  function abreSala() {
+    var local = /^(localhost|127\.|\[::1\])/.test(location.hostname), url = (local && new URLSearchParams(location.search).get('sala')) || CONFIG.sala, id = null; if (!url || enlace || !Q || !sitioQR.matches) return;
+    try { id = sessionStorage.getItem('sala'); } catch (e) {} if (!/^[\w-]{16}$/.test(id || '')) { id = Q.clave(); try { sessionStorage.setItem('sala', id); } catch (e) {} }
+    var svg = Q.dibuja((local ? CONFIG.web + 'mando.html' : new URL('mando.html', location.href).href.split(/[?#]/)[0]) + '#' + id); $$('.qr-c').forEach(function (e) { e.innerHTML = svg; });
+    enlace = Q.sala(url, id, 'pantalla', llega, function (v) { if (!v) mandos = 0; $$('[data-qr]').forEach(function (q) { q.hidden = !v; }); pintaQR(); medir(); });
+  }
+  sitioQR.addEventListener('change', function () { if (E) abreSala(); });
 
   /* ---------- elección inicial */
   var vp = $('#vpick');
@@ -385,7 +419,7 @@
     s.onload = function () {
       window.Escena.crear({ lienzo: caja3d.querySelector('canvas'), reducido: reducido, textos: textosEscena, directo: function () { return V && V.datos; }, desde: donde || 'intro', alFallar: function () { E = null; bMira.hidden = true; if (M) cierra(); if (X) { X = null; cancelAnimationFrame(cuadroF); fu.hidden = true; fu.classList.remove('on'); } dentro(true); cancelAnimationFrame(fotog); avi.classList.remove('on'); caja3d.classList.remove('viva'); sin3d(); } }).then(function (api) {
         if (!api) return sin3d();
-        E = api; window.__escena = api; bMira.hidden = !api.mirar; E.idioma(lang); daDatos(); if (V && V.hayVuelos && !reducido) sigueAvion(); escribe(); caja3d.classList.add('viva'); medir(); aplicaFoco(); if (elegido) empieza();
+        E = api; window.__escena = api; bMira.hidden = !api.mirar; E.idioma(lang); daDatos(); if (V && V.hayVuelos && !reducido) sigueAvion(); escribe(); caja3d.classList.add('viva'); medir(); aplicaFoco(); if (elegido) empieza(); abreSala(); if (location.hash === '#ventana') { history.replaceState(null, '', location.pathname + location.search); mira(); }
         if (raiz.classList.contains('sale')) E.salirCRT(function () { raiz.classList.remove('viaje'); }, 2.4).then(function () { raiz.classList.remove('sale'); });
       }).catch(function (e) { console.error(e); sin3d(); });
     };
