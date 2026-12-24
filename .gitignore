@@ -1,0 +1,6 @@
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
+
+# lo que generan Python y npm: lleva rutas del equipo y no hace falta publicarlo
+__pycache__/
+node_modules/

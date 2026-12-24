@@ -1,0 +1,10 @@
+{
+  // Publicar:  npx wrangler deploy  (desde esta carpeta). Después, poner la dirección en CONFIG.vuelos de textos.js
+  "name": "ventana-barcelona",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "vuelos.promptnow.app", "custom_domain": true }],
+  "observability": { "enabled": false }
+}
