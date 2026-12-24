@@ -52,9 +52,19 @@ export class Sala {
   webSocketError(ws) { this.avisa(ws); }
 }
 
+/** La clave de la sala, que va en el QR, es la huella de un secreto que solo tiene la pantalla: quien escanea puede mandar, pero no hacerse pasar por ella. */
+async function esPantalla(url, id) {
+  const s = url.searchParams.get('s') || ''; if (!/^[\w-]{16,64}$/.test(s)) return false; const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+  return btoa(String.fromCharCode(...h.slice(0, 12))).replace(/\+/g, '-').replace(/\//g, '_') === id;
+}
+
 export default {
   async fetch(req, env) {
-    const sala = new URL(req.url).pathname.match(/^\/sala\/([\w-]{16})$/); if (sala) return req.headers.get('upgrade') === 'websocket' && deja(req.headers.get('origin') || '', env) ? env.SALA.get(env.SALA.idFromName(sala[1])).fetch(req) : new Response(null, { status: 403 });
+    const url = new URL(req.url), sala = url.pathname.match(/^\/sala\/([\w-]{16})$/);
+    if (sala) {
+      if (req.headers.get('upgrade') !== 'websocket' || !deja(req.headers.get('origin') || '', env) || (url.searchParams.get('p') === 'pantalla' && !await esPantalla(url, sala[1]))) return new Response(null, { status: 403 });
+      return env.SALA.get(env.SALA.idFromName(sala[1])).fetch(req);
+    }
     const o = req.headers.get('origin') || '', cab = { 'content-type': 'application/json; charset=utf-8', vary: 'Origin', ...(deja(o, env) ? { 'access-control-allow-origin': o } : {}) };
     if (req.method !== 'GET') return new Response(null, { status: 405, headers: cab });
     if (!memo || Date.now() - memo.t > SEGUNDOS * 1000) {

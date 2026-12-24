@@ -374,10 +374,12 @@
     else if (m.k === 'azar') sorprende(); else if (m.k === 'real') $('#mi-real').click();
   }
   function abreSala() {
-    var local = /^(localhost|127\.|\[::1\])/.test(location.hostname), url = (local && new URLSearchParams(location.search).get('sala')) || CONFIG.sala, id = null; if (!url || enlace || !Q || !sitioQR.matches) return;
-    try { id = sessionStorage.getItem('sala'); } catch (e) {} if (!/^[\w-]{16}$/.test(id || '')) { id = Q.clave(); try { sessionStorage.setItem('sala', id); } catch (e) {} }
-    var svg = Q.dibuja((local ? CONFIG.web + 'mando.html' : new URL('mando.html', location.href).href.split(/[?#]/)[0]) + '#' + id); $$('.qr-c').forEach(function (e) { e.innerHTML = svg; });
-    enlace = Q.sala(url, id, 'pantalla', llega, function (v) { if (!v) mandos = 0; $$('[data-qr]').forEach(function (q) { q.hidden = !v; }); pintaQR(); medir(); });
+    var local = /^(localhost|127\.|\[::1\])/.test(location.hostname), url = (local && new URLSearchParams(location.search).get('sala')) || CONFIG.sala, sec = null; if (!url || enlace || !Q || !sitioQR.matches || !window.isSecureContext) return;
+    try { sec = sessionStorage.getItem('sala'); } catch (e) {} if (!/^[\w-]{24}$/.test(sec || '')) { sec = Q.secreto(); try { sessionStorage.setItem('sala', sec); } catch (e) {} } enlace = { manda: function () {} };
+    Q.clave(sec).then(function (id) {
+      var a = (local ? CONFIG.web + 'mando' : new URL('mando', location.href).href.split(/[?#]/)[0]) + '#' + id, svg = Q.dibuja(a); $$('.qr-c').forEach(function (e) { e.innerHTML = svg; e.dataset.va = a; }); // sin «.html»: cuanto más corta, menos denso el código
+      enlace = Q.sala(url, id, 'pantalla', llega, function (v) { if (!v) mandos = 0; $$('[data-qr]').forEach(function (q) { q.hidden = !v; }); pintaQR(); medir(); }, sec);
+    });
   }
   sitioQR.addEventListener('change', function () { if (E) abreSala(); });
 

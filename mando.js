@@ -32,12 +32,15 @@ window.Mando = (function () {
   }
 
   /* ---------- la sala */
-  function clave() { var a = crypto.getRandomValues(new Uint8Array(12)); return btoa(String.fromCharCode.apply(null, a)).replace(/\+/g, '-').replace(/\//g, '_'); }
-  /** papel: 'pantalla' o 'mando'. al(mensaje) recibe objetos; estado(true|false) dice si hay conexión. Se vuelve a conectar sola. */
-  function sala(url, id, papel, al, estado) {
+  function letras(a) { return btoa(String.fromCharCode.apply(null, a)).replace(/\+/g, '-').replace(/\//g, '_'); }
+  function secreto() { return letras(crypto.getRandomValues(new Uint8Array(18))); }
+  /** La clave de la sala, que va en el QR: la huella del secreto. El secreto no sale de la pantalla, y sin él el servicio no deja entrar como pantalla. */
+  function clave(s) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (h) { return letras(new Uint8Array(h).slice(0, 12)); }); }
+  /** papel: 'pantalla' (con su secreto) o 'mando'. al(mensaje) recibe objetos; estado(true|false) dice si hay conexión. Se vuelve a conectar sola. */
+  function sala(url, id, papel, al, estado, secreto) {
     var ws = null, fin = false, espera = 900, late = 0, vivo = 0;
     function abre() {
-      if (fin) return; try { ws = new WebSocket(url + id + '?p=' + papel); } catch (e) { return; }
+      if (fin) return; try { ws = new WebSocket(url + id + '?p=' + papel + (secreto ? '&s=' + secreto : '')); } catch (e) { return; }
       ws.onopen = function () { espera = 900; vivo = Date.now(); estado(true); clearInterval(late); late = setInterval(function () { if (Date.now() - vivo > 70000) return ws.close(); if (ws.readyState === 1) ws.send('ping'); }, 25000); };
       ws.onmessage = function (e) { vivo = Date.now(); if (e.data === 'pong') return; var m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m && typeof m === 'object') al(m); };
       ws.onclose = function (e) { clearInterval(late); estado(false); if (e.code === 4000) fin = true; /* la misma sala se ha abierto en otra pestaña */ if (!fin) setTimeout(abre, espera = Math.min(60000, espera * 2)); };
@@ -54,5 +57,5 @@ window.Mando = (function () {
   }
   function ajusta(y) { y = Math.round(+y); return !(y > 0) ? null : y < 1850 ? 1850 : Math.abs(y - HOY) < 3 ? HOY : Math.min(9999, y); }
   function futuro(y) { return Object.assign({}, FUTURO.filter(function (f) { return y < f[0]; })[0][1]); }
-  return { qr: qr, dibuja: dibuja, clave: clave, sala: sala, anio: anio, ajusta: ajusta, futuro: futuro, HOY: HOY };
+  return { qr: qr, dibuja: dibuja, secreto: secreto, clave: clave, sala: sala, anio: anio, ajusta: ajusta, futuro: futuro, HOY: HOY };
 })();
