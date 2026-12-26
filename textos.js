@@ -1,4 +1,4 @@
-/* Textos y datos del portafolio. Los usan las tres páginas (index.html, el diseño interactivo; estatica.html, el estático; y xp.html, lo que guarda el ordenador antiguo):
+/* Textos y datos del portafolio. Los usan todas las páginas (index.html, el diseño interactivo; estatica.html, el estático; texto.html, el archivo de texto; y xp.html, lo que guarda el ordenador antiguo):
    se edita aquí una sola vez, siempre en los tres idiomas (es, ca, en). */
 window.PF = (function () {
   var CONFIG = {
@@ -227,7 +227,7 @@ window.PF = (function () {
   var STR = {
     es: {
       "meta.title": "Pau, desarrollador full-stack en Barcelona", "meta.desc": "Desarrollador full-stack en Barcelona. Hago SaaS con Next.js, Supabase e IA, de la idea a producción: Vekral, PromptNow y CVclick.",
-      "vp.title": "¿Cómo quieres verlo?", "vp.text": "Es el mismo portafolio con dos diseños. Puedes cambiar cuando quieras.", "vp.inter": "Diseño interactivo", "vp.inter.d": "Mi escritorio en 3D ante Barcelona, con el tiempo que hace ahora", "vp.static": "Diseño estático", "vp.static.d": "Una sola página, sin 3D y más ligera", "vp.remember": "Recordar mi elección",
+      "vp.title": "¿Cómo quieres verlo?", "vp.text": "Es el mismo portafolio con tres diseños. Puedes cambiar cuando quieras.", "vp.inter": "Diseño interactivo", "vp.inter.d": "Mi escritorio en 3D ante Barcelona, con el tiempo que hace ahora", "vp.static": "Diseño estático", "vp.static.d": "Una sola página, sin 3D y más ligera", "vp.txt": "Archivo de texto", "vp.txt.d": "Solo los enlaces a mis proyectos", "txt.file": "proyectos.txt", "txt.others": "Otros proyectos, sin enlace público", "txt.more": "El mismo portafolio, con más detalle", "foot.txt": "Ver como archivo de texto", "vp.remember": "Recordar mi elección",
       "nav.products": "Productos", "nav.exp": "Experiencia", "nav.projects": "Proyectos", "nav.about": "Sobre mí", "nav.contact": "Contacto", "nav.menu": "Menú", "nav.map": "Secciones", "ui.lang": "Idioma", "ui.fx": "3D", "ui.skip": "Saltar al contenido",
       "intro.title": "Hago productos de software enteros y los pongo en producción.", "intro.avail": "Disponible para un puesto o un encargo",
       "intro.lead": "Soy Pau, desarrollador full-stack en Barcelona. Tengo tres productos propios publicados y tres años de experiencia haciendo software para tiendas.",
@@ -269,7 +269,7 @@ window.PF = (function () {
     },
     ca: {
       "meta.title": "Pau, desenvolupador full-stack a Barcelona", "meta.desc": "Desenvolupador full-stack a Barcelona. Faig SaaS amb Next.js, Supabase i IA, de la idea a producció: Vekral, PromptNow i CVclick.",
-      "vp.title": "Com ho vols veure?", "vp.text": "És el mateix portafolis amb dos dissenys. Pots canviar de disseny quan vulguis.", "vp.inter": "Disseny interactiu", "vp.inter.d": "El meu escriptori en 3D davant de Barcelona, amb el temps que fa ara", "vp.static": "Disseny estàtic", "vp.static.d": "Una sola pàgina, sense 3D i més lleugera", "vp.remember": "Recorda la meva elecció",
+      "vp.title": "Com ho vols veure?", "vp.text": "És el mateix portafolis amb tres dissenys. Pots canviar de disseny quan vulguis.", "vp.inter": "Disseny interactiu", "vp.inter.d": "El meu escriptori en 3D davant de Barcelona, amb el temps que fa ara", "vp.static": "Disseny estàtic", "vp.static.d": "Una sola pàgina, sense 3D i més lleugera", "vp.txt": "Fitxer de text", "vp.txt.d": "Només els enllaços als meus projectes", "txt.file": "projectes.txt", "txt.others": "Altres projectes, sense enllaç públic", "txt.more": "El mateix portafolis, amb més detall", "foot.txt": "Mira-ho com a fitxer de text", "vp.remember": "Recorda la meva elecció",
       "nav.products": "Productes", "nav.exp": "Experiència", "nav.projects": "Projectes", "nav.about": "Sobre mi", "nav.contact": "Contacte", "nav.menu": "Menú", "nav.map": "Seccions", "ui.lang": "Idioma", "ui.fx": "3D", "ui.skip": "Salta al contingut",
       "intro.title": "Faig productes de programari sencers i els poso en producció.", "intro.avail": "Disponible per a una feina o un encàrrec",
       "intro.lead": "Soc en Pau, desenvolupador full-stack a Barcelona. Tinc tres productes propis publicats i tres anys d'experiència fent programari per a botigues.",
@@ -311,7 +311,7 @@ window.PF = (function () {
     },
     en: {
       "meta.title": "Pau, full-stack developer in Barcelona", "meta.desc": "Full-stack developer in Barcelona. I build SaaS with Next.js, Supabase and AI, from idea to production: Vekral, PromptNow and CVclick.",
-      "vp.title": "How would you like to see it?", "vp.text": "Same portfolio, two designs. You can switch any time.", "vp.inter": "Interactive design", "vp.inter.d": "My 3D desk overlooking Barcelona, with the weather right now", "vp.static": "Static design", "vp.static.d": "A single page, lighter and without 3D", "vp.remember": "Remember my choice",
+      "vp.title": "How would you like to see it?", "vp.text": "Same portfolio, three designs. You can switch any time.", "vp.inter": "Interactive design", "vp.inter.d": "My 3D desk overlooking Barcelona, with the weather right now", "vp.static": "Static design", "vp.static.d": "A single page, lighter and without 3D", "vp.txt": "Text file", "vp.txt.d": "Just the links to my projects", "txt.file": "projects.txt", "txt.others": "Other projects, no public link yet", "txt.more": "The same portfolio, in more detail", "foot.txt": "See it as a text file", "vp.remember": "Remember my choice",
       "nav.products": "Products", "nav.exp": "Experience", "nav.projects": "Projects", "nav.about": "About", "nav.contact": "Contact", "nav.menu": "Menu", "nav.map": "Sections", "ui.lang": "Language", "ui.fx": "3D", "ui.skip": "Skip to content",
       "intro.title": "I build whole software products and ship them to production.", "intro.avail": "Available for a role or a freelance job",
       "intro.lead": "I'm Pau, a full-stack developer in Barcelona. I have three products of my own live and three years' experience building retail software.",

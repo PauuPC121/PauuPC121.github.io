@@ -1084,6 +1084,7 @@ button.pill.active .count{opacity:.78}
         </div>
         <div class="foot-actions">
           <a class="glass-btn sm a-interactivo" href="index.html"><span data-i18n="foot.inter">Diseño interactivo</span></a>
+          <a class="glass-btn sm a-texto" href="texto.html" data-track="switch-texto"><span data-i18n="vp.txt">Archivo de texto</span></a>
           <a class="icon-round" href="#top" data-i18n-attr="title:foot.top;aria-label:foot.top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg></a>
         </div>
         <p class="foot-datos" id="creditos"></p>
@@ -1321,7 +1322,8 @@ button.pill.active .count{opacity:.78}
     if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { V.atento(e[0].isIntersecting); vivo.classList.toggle('quieto', !e[0].isIntersecting); }).observe(vivo); else V.atento(true);
   }
 
-  /* ---------------- Paso al diseño interactivo */
+  /* ---------------- Paso a los otros diseños */
+  $all('.a-texto').forEach(function (a) { a.addEventListener('click', function () { try { if (localStorage.getItem('pv')) localStorage.setItem('pv', 'texto'); sessionStorage.setItem('pv-chosen', '1'); } catch (x) {} }); });
   $all('.a-interactivo').forEach(function (a) {
     a.addEventListener('click', function () {
       try { if (localStorage.getItem('pv')) localStorage.setItem('pv', 'interactivo'); sessionStorage.setItem('pv-chosen', '1'); } catch (x) {}

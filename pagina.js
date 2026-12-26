@@ -210,12 +210,13 @@
     track('switch-xp'); if (!entra) return ve();
     raiz.classList.add('viaje'); document.body.style.overflow = 'hidden'; E.encender(true); E.entrarCRT(ve, scrollY > vh ? 1.6 : 2.5); setTimeout(ve, 6000);
   }
-  function aEstatico() {
-    try { if (localStorage.getItem('pv')) localStorage.setItem('pv', 'estatico'); sessionStorage.setItem('pv-chosen', '1'); } catch (e) {}
-    track('switch-estatico'); location.href = 'estatica.html';
+  var OTRAS = { estatico: 'estatica.html', texto: 'texto.html' };
+  function aOtra(v) {
+    try { if (localStorage.getItem('pv')) localStorage.setItem('pv', v); sessionStorage.setItem('pv-chosen', '1'); } catch (e) {}
+    track('switch-' + v); location.href = OTRAS[v] + location.search;
   }
   $$('a.xp-link').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); aXP(); }); });
-  $$('a.a-estatico').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); aEstatico(); }); });
+  Object.keys(OTRAS).forEach(function (v) { $$('a.a-' + v).forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); aOtra(v); }); }); });
   // si se vuelve con el botón «atrás», la página se restaura limpia
   addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
 
@@ -421,7 +422,7 @@
     b.addEventListener('click', function () {
       var c = b.getAttribute('data-choose');
       try { sessionStorage.setItem('pv-chosen', '1'); if ($('#vp-remember').checked) localStorage.setItem('pv', c); } catch (e) {}
-      track('choose-' + c); if (c === 'estatico') return aEstatico(); vp.close();
+      track('choose-' + c); if (OTRAS[c]) return aOtra(c); vp.close();
     });
   });
   vp.addEventListener('close', function () { try { sessionStorage.setItem('pv-chosen', '1'); } catch (e) {} empieza(); });

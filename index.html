@@ -39,7 +39,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script>/* a quien no lee en castellano no se le enseña el texto hasta tenerlo en su idioma; si algo falla, a los 5 s sale igual */
 (function(d,l){try{l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')}catch(e){}l=String(l||(navigator.languages||[])[0]||navigator.language||'es');if(!/^(es|gl|eu|ast|an)\b/i.test(l)){d.classList.add('traduce');setTimeout(function(){d.classList.remove('traduce')},5000)}})(document.documentElement)</script>
-<script>document.documentElement.classList.add('js');try{if(location.hash!=='#ventana'&&localStorage.getItem('pv')==='estatico'&&!sessionStorage.getItem('pv-chosen'))location.replace('estatica.html'+location.search);if(sessionStorage.getItem('desde-xp')){var d=document.documentElement;d.classList.add('encendida');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('sale','viaje');d.style.setProperty('--pagina','url(img/xp-fondo.webp)')}}}catch(e){}
+<script>document.documentElement.classList.add('js');try{var o={estatico:'estatica.html',texto:'texto.html'}[localStorage.getItem('pv')];if(o&&location.hash!=='#ventana'&&!sessionStorage.getItem('pv-chosen'))location.replace(o+location.search);if(sessionStorage.getItem('desde-xp')){var d=document.documentElement;d.classList.add('encendida');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('sale','viaje');d.style.setProperty('--pagina','url(img/xp-fondo.webp)')}}}catch(e){}
 (function(){var l=document.createElement('link');l.rel='preload';l.as='image';l.href='img/escritorio'+(document.documentElement.classList.contains('encendida')?'':'-apagado')+(innerWidth/innerHeight<.75?'-m':'')+'.webp';document.head.appendChild(l)})()</script>
 <style>
 .traduce :is([data-i18n],[data-pline],[data-pcat],[data-ptags]){visibility:hidden!important}
@@ -267,8 +267,8 @@ body:has(#vpick[open]) :is(.cab,.mapa,main,.pie){opacity:0}
 #vpick .cajon{min-height:100%;display:grid;align-content:center;justify-items:center;padding:2rem 1.2rem;text-align:center}
 #vpick h2{font-size:clamp(2.5rem,5.4vw,4.6rem)}
 #vpick .cajon>p{color:var(--luz-2);margin-top:.8rem}
-.opc{display:grid;align-items:start;grid-template-columns:1fr 1fr;gap:clamp(.9rem,2vw,1.8rem);width:min(56rem,100%);margin:2rem 0 1.4rem}
-.vp-opt{text-align:left;display:block}
+.opc{display:grid;align-items:start;grid-template-columns:repeat(3,1fr);gap:clamp(.9rem,2vw,1.8rem);width:min(72rem,100%);margin:2rem 0 1.4rem}
+.vp-opt{text-align:left;display:block}.vp-opt picture{display:contents}.vp-opt source{display:none}
 .vp-opt img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:14px;box-shadow:0 0 0 1px var(--linea-2),0 26px 60px -14px #000;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
 .vp-opt:hover img,.vp-opt:focus-visible img{transform:translateY(-6px);box-shadow:0 0 0 2px var(--lampara),0 34px 70px -14px #000,0 0 60px -10px rgb(255 190 110 / .5)}
 .vp-opt:focus-visible{outline:0}
@@ -343,6 +343,7 @@ body:has(#vpick[open]) :is(.cab,.mapa,main,.pie){opacity:0}
   .vp-opt img{grid-row:1/3}
   .vp-opt b{margin:0;align-self:end;font-size:1.5rem}.vp-opt small{align-self:start;font-size:.95rem;line-height:1.35}
 }
+@media (max-height:480px) and (min-aspect-ratio:1/1){#vpick .cajon{padding:.7rem 1.2rem}#vpick h2{font-size:1.9rem}#vpick .cajon>p{margin-top:.2rem}.opc{margin:.8rem 0 .4rem}.vp-opt img{aspect-ratio:21/10}.vp-opt b{font-size:1.35rem;margin-top:.6rem}.vp-opt small{font-size:.9rem;line-height:1.3;display:block}}
 @media (max-height:700px) and (min-width:821px){.fila{padding:.4rem 0}.fila b{font-size:1.3rem}h1{font-size:clamp(2.4rem,9.4vh,4.4rem)}.lead{margin-top:.8rem}#inicio .bts{margin-top:1rem}}
 /* el cielo es claro: una sombra suave detrás del texto lo mantiene legible */
 #inicio .fija::before{z-index:-1}
@@ -712,7 +713,7 @@ h1,h2,h3,b,strong,.precio,.ticket .total,.pie .retro p,.nombre{font-variant-nume
     <p data-i18n="foot.xp.d">La misma web, como en 2001</p>
     <a class="bt bt-c xp-link" href="xp.html" data-i18n="foot.xp">Encender el PC antiguo</a>
   </div>
-  <div class="fin flota"><b>Pau</b><span data-i18n="foot.role">Desarrollador full-stack en Barcelona</span><span data-i18n="foot.privacy">Analítica anónima, sin cookies</span><a class="enl a-estatico" href="estatica.html" data-i18n="foot.static">Ver el diseño estático</a><a class="enl" href="#top" data-i18n="foot.top">Volver arriba</a><small id="creditos"></small></div>
+  <div class="fin flota"><b>Pau</b><span data-i18n="foot.role">Desarrollador full-stack en Barcelona</span><span data-i18n="foot.privacy">Analítica anónima, sin cookies</span><a class="enl a-estatico" href="estatica.html" data-i18n="foot.static">Ver el diseño estático</a><a class="enl a-texto" href="texto.html" data-i18n="foot.txt">Ver como archivo de texto</a><a class="enl" href="#top" data-i18n="foot.top">Volver arriba</a><small id="creditos"></small></div>
 </footer>
 
 <dialog class="ficha" id="ficha" aria-labelledby="f-tit">
@@ -731,10 +732,11 @@ h1,h2,h3,b,strong,.precio,.ticket .total,.pie .retro p,.nombre{font-variant-nume
 <dialog id="vpick" aria-labelledby="vp-t">
   <div class="cajon">
     <h2 id="vp-t" data-i18n="vp.title">¿Cómo quieres verlo?</h2>
-    <p data-i18n="vp.text">Es el mismo portafolio con dos diseños. Puedes cambiar cuando quieras.</p>
+    <p data-i18n="vp.text">Es el mismo portafolio con tres diseños. Puedes cambiar cuando quieras.</p>
     <div class="opc">
       <button class="vp-opt" type="button" data-choose="interactivo"><img loading="lazy" src="img/mini-interactiva.webp" alt="" width="640" height="400"><b data-i18n="vp.inter">Diseño interactivo</b><small data-i18n="vp.inter.d">Mi escritorio en 3D ante Barcelona, con el tiempo que hace ahora</small></button>
       <button class="vp-opt" type="button" data-choose="estatico"><img loading="lazy" src="img/mini-estatica.webp" alt="" width="640" height="400"><b data-i18n="vp.static">Diseño estático</b><small data-i18n="vp.static.d">Una sola página, sin 3D y más ligera</small></button>
+      <button class="vp-opt" type="button" data-choose="texto"><picture><source media="(prefers-color-scheme:light)" srcset="img/mini-texto-claro.webp"><img loading="lazy" src="img/mini-texto.webp" alt="" width="640" height="400"></picture><b data-i18n="vp.txt">Archivo de texto</b><small data-i18n="vp.txt.d">Solo los enlaces a mis proyectos</small></button>
     </div>
     <label class="recordar"><input type="checkbox" id="vp-remember"><span data-i18n="vp.remember">Recordar mi elección</span></label>
   </div>
