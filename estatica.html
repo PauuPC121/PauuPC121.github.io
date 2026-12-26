@@ -39,7 +39,7 @@
 <script>document.documentElement.classList.add('js');</script>
 
 <style>
-.traduce :is([data-i18n],[data-pline],[data-pcat],[data-ptags]){visibility:hidden!important}
+.traduce :is([data-i18n],[data-pline],[data-pcat],[data-pprob],[data-stack-exp],.otro-txt,.prow){visibility:hidden!important}
 /* ============================================================================
    CYBER-COUTURE DARK LUXURY — OBSIDIAN, LIQUID CHROME & OPTICAL DISPERSION
    ========================================================================== */
@@ -74,6 +74,7 @@
     transparent 44%,
     transparent 100%);
 
+  --aire:clamp(22px,4.2vw,60px);
   --r-window:24px;
   --r-card:16px;
   --r-mini:11px;
@@ -125,10 +126,9 @@ button{font-family:inherit}
 .orb{
   position:absolute;width:480px;height:480px;border-radius:50%;filter:blur(80px);opacity:.42;
   background:radial-gradient(circle,rgba(255,255,255,.10),transparent 66%);
-  animation:drift 28s ease-in-out infinite alternate;
 }
 .orb.o1{left:-180px;top:12%}
-.orb.o2{right:-190px;bottom:6%;opacity:.34;animation-delay:-11s}
+.orb.o2{right:-190px;bottom:6%;opacity:.34}
 .streak{
   position:absolute;height:1px;
   background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.12) 22%,rgba(255,255,255,.75) 50%,rgba(255,255,255,.12) 78%,transparent 100%);
@@ -156,7 +156,7 @@ button{font-family:inherit}
 .corner.br::before{bottom:8px;right:8px;border-left:0;border-top:0}
 
 /* ------------------------------------------------------------------ SHELL */
-.shell{overflow-x:clip;position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:38px 22px 54px}
+.shell{overflow-x:clip;position:relative;z-index:1;max-width:min(1440px,96vw);margin:0 auto;padding:38px 22px 54px}
 
 .frame{
   position:relative;
@@ -182,29 +182,20 @@ button{font-family:inherit}
 .corner-flare{
   position:absolute;width:110px;height:110px;pointer-events:none;z-index:3;
   background:radial-gradient(circle,rgba(255,255,255,.30),rgba(255,255,255,.05) 40%,transparent 70%);
-  filter:blur(14px);opacity:.14;animation:pulse 7s ease-in-out infinite;
+  filter:blur(14px);opacity:.12;
 }
 .cf-tl{top:-36px;left:-36px}
-.cf-tr{top:-36px;right:-36px;animation-delay:2.2s}
-.cf-br{bottom:-36px;right:-36px;animation-delay:4.2s}
+.cf-tr{top:-36px;right:-36px}
+.cf-br{bottom:-36px;right:-36px}
 
 .edge-glow{
   position:absolute;top:160px;width:2px;height:340px;pointer-events:none;z-index:3;
   background:linear-gradient(180deg,transparent,rgba(255,255,255,.80) 48%,rgba(255,255,255,.80) 52%,transparent);
-  filter:blur(1px);opacity:.22;animation:breathe 8s ease-in-out infinite;
+  filter:blur(1px);opacity:.2;
 }
 .edge-glow.left{left:-1px}
-.edge-glow.right{right:-1px;animation-delay:4s;top:240px}
+.edge-glow.right{right:-1px;top:240px}
 
-.edge-sweep{position:absolute;pointer-events:none;z-index:3;opacity:0}
-.edge-sweep.top,.edge-sweep.bottom{
-  height:1px;width:26%;left:0;
-  background:linear-gradient(90deg,transparent,#fff 50%,transparent);
-  box-shadow:0 0 8px rgba(255,255,255,.65);
-  animation:edge-x 10s linear infinite;
-}
-.edge-sweep.top{top:0}
-.edge-sweep.bottom{bottom:0;animation-delay:5s}
 
 .glint{position:absolute;width:16px;height:16px;pointer-events:none;opacity:.85;z-index:5}
 .glint::before,.glint::after{
@@ -218,9 +209,9 @@ button{font-family:inherit}
 }
 .glint::after{top:50%;left:0;height:1px;width:100%;transform:translateY(-50%)}
 .glint.lg{width:24px;height:24px}
-.glint.c1{top:-12px;left:-12px;animation:twinkle 5.5s ease-in-out infinite}
-.glint.c2{top:-12px;right:-12px;animation:twinkle 6.5s ease-in-out infinite 1.8s}
-.glint.c4{bottom:-12px;right:-12px;animation:twinkle 7s ease-in-out infinite 3.2s}
+.glint.c1{top:-12px;left:-12px}
+.glint.c2{top:-12px;right:-12px}
+.glint.c4{bottom:-12px;right:-12px}
 
 /* ------------------------------------------------------------- TITLE BAR */
 .titlebar{
@@ -243,7 +234,6 @@ button{font-family:inherit}
 .live{
   width:5px;height:5px;border-radius:50%;background:#ffffff;
   box-shadow:0 0 9px rgba(255,255,255,.95);
-  animation:pulse 2.6s ease-in-out infinite;
 }
 .title-right{display:flex;justify-content:flex-end;align-items:center;gap:10px}
 
@@ -258,10 +248,9 @@ button{font-family:inherit}
   width:154px;height:11px;
   background:radial-gradient(ellipse at center,#fff 0%,rgba(255,255,255,.62) 32%,transparent 72%);
   filter:blur(1.5px);
-  animation:flare 5.2s ease-in-out infinite;
 }
 .anamorphic{opacity:.72;margin:0}
-.anamorphic::after{width:118px;animation-delay:2s}
+.anamorphic::after{width:118px}
 
 /* ------------------------------------------------------------------- NAV */
 .nav-wrap{
@@ -320,7 +309,7 @@ button{font-family:inherit}
 .brand-handle{display:block;font:500 10.5px var(--font-mono);color:#787882;margin-top:2px}
 .nav-links{display:flex;align-items:center;gap:24px}
 .nav-links > a:not(.chrome-btn):not(.glass-btn){
-  position:relative;font-size:12.5px;font-weight:500;color:#a8a8b2;text-decoration:none;transition:color .2s;
+  position:relative;font-size:13.5px;font-weight:500;color:#a8a8b2;text-decoration:none;transition:color .2s;
 }
 .nav-links > a:not(.chrome-btn):not(.glass-btn)::after{
   content:'';position:absolute;left:-2px;right:-2px;bottom:-5px;height:1px;
@@ -328,7 +317,7 @@ button{font-family:inherit}
   transform:scaleX(0);opacity:0;transition:transform .32s cubic-bezier(.16,1,.3,1),opacity .32s;
 }
 .nav-links > a:not(.chrome-btn):not(.glass-btn):hover,
-.nav-links > a.active-link{color:#fff}
+.nav-links > a.active-link:not(.chrome-btn){color:#fff}
 .nav-links > a:not(.chrome-btn):not(.glass-btn):hover::after,
 .nav-links > a.active-link::after{transform:scaleX(1);opacity:.9}
 
@@ -386,7 +375,6 @@ button{font-family:inherit}
   content:'';position:absolute;top:-60%;left:0;width:44%;height:220%;z-index:2;pointer-events:none;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.98) 50%,transparent);
   transform:translateX(-200%) skewX(-22deg);
-  animation:btn-beam 5.2s cubic-bezier(.4,0,.2,1) infinite;
 }
 .chrome-btn > *{position:relative;z-index:3}
 .chrome-btn:hover{
@@ -398,6 +386,7 @@ button{font-family:inherit}
     0 0 36px rgba(255,255,255,.42),
     0 14px 34px -10px rgba(255,255,255,.72);
 }
+.chrome-btn:hover::after{animation:btn-beam 1.1s cubic-bezier(.4,0,.2,1)}
 .chrome-btn:active{transform:translateY(0) scale(.99)}
 
 .glass-btn{
@@ -458,15 +447,10 @@ button.pill.active .count{opacity:.78}
   backdrop-filter:blur(12px);
   -webkit-backdrop-filter:blur(12px);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 24px -10px rgba(0,0,0,.9);
-  font:500 10.5px var(--font-mono);color:#e4e4ec;letter-spacing:.11em;text-transform:uppercase;
+  font:500 12.5px var(--font-ui);color:#e4e4ec;
 }
 
 /* ------------------------------------------- INTERACTIVE OBSIDIAN SURFACES */
-@property --beam-angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
-}
 
 .surface{
   position:relative;
@@ -487,137 +471,13 @@ button.pill.active .count{opacity:.78}
 .surface > *{position:relative;z-index:1}
 
 /* ------------------------------------------- ANGLED SECTION HEADERS */
-.section{padding:clamp(30px,4vw,44px) clamp(22px,4.4vw,44px);scroll-margin-top:70px}
-.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:22px}
-.sec-title{margin:0;font-size:clamp(20px,2.5vw,24px);font-weight:700;letter-spacing:-.026em;color:#f6f6f8;white-space:nowrap}
+.section{padding:clamp(34px,4.6vw,68px) var(--aire);scroll-margin-top:62px}
+.sec-head{display:flex;align-items:center;gap:18px;margin-bottom:clamp(20px,2.6vw,34px)}
+.sec-title{margin:0;font-size:clamp(22px,2.4vw,30px);font-weight:700;letter-spacing:-.026em;color:#f6f6f8;white-space:nowrap}
 .sec-rule{flex:1;height:14px;min-width:30px;opacity:.75}
-.sec-meta{
-  font:500 10px var(--font-mono);letter-spacing:.18em;text-transform:uppercase;
-  color:#72727c;white-space:nowrap;
-  padding:3px 9px;border-radius:999px;
-  border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.025);
-}
 
-/* ---------------------------------------------------------- PROJECT CARDS */
-.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
-.proj{
-  display:flex;flex-direction:column;justify-content:space-between;
-  border-radius:var(--r-card);padding:13px 13px 14px;
-  background:
-    linear-gradient(180deg,#17171a 0%,#101012 62%,#0c0c0e 100%) padding-box,
-    radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px),
-      #ffffff calc(var(--lit, 0) * 18%),
-      rgba(255,255,255,calc(var(--lit, 0) * 0.92)) 32%,
-      rgba(255,255,255,calc(var(--lit, 0) * 0.42)) 52%,
-      rgba(255,255,255,.12) 72%,
-      rgba(255,255,255,.12) 100%) border-box;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.11),0 18px 36px -24px #000;
-  cursor:pointer;
-}
-.preview{
-  position:relative;height:180px;border-radius:var(--r-mini);
-  border:1px solid rgba(255,255,255,.11);
-  background:var(--glass-sheen),radial-gradient(130% 110% at 50% -10%,#19191d 0%,#0b0b0d 68%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -20px 40px -30px #000;
-  overflow:hidden;padding:11px;display:flex;flex-direction:column;margin-bottom:14px;
-}
-.preview::after{
-  content:'';position:absolute;top:0;left:22%;right:22%;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);
-  opacity:.55;pointer-events:none;
-}
-.preview.center{align-items:center;justify-content:center;padding:0}
-
-.proj-body{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:0 3px}
-.proj-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
-.proj h3{margin:0;font-size:16.5px;font-weight:700;letter-spacing:-.018em;color:#f5f5f7}
-.proj .year,.card .year{font:500 10px var(--font-mono);color:#6e6e78;letter-spacing:.04em;white-space:nowrap}
-.proj p{margin:0 0 14px;font-size:12.5px;line-height:1.55;color:#93939e;text-wrap:pretty}
-.proj p code{font-family:var(--font-mono);font-size:11px;color:#e0e0e6;background:rgba(255,255,255,.07);padding:1px 5px;border-radius:4px;border:1px solid rgba(255,255,255,.1)}
-.proj-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.proj-tags{display:flex;flex-wrap:wrap;gap:5px}
-.proj-tags .pill{font-size:10px;padding:2.5px 9px}
-.inspect-hint{
-  font:500 10px var(--font-mono);color:#73737e;letter-spacing:.03em;
-  display:inline-flex;align-items:center;gap:3px;white-space:nowrap;
-  transition:color .2s,transform .2s;
-}
-.proj:hover .inspect-hint,.card:hover .inspect-hint{color:#fff;transform:translateX(2px)}
-
-/* mini PromptNow */
-.mini{flex:1;display:flex;flex-direction:column;border-radius:8px;border:1px solid rgba(255,255,255,.09);background:#0a0a0c;overflow:hidden;font-family:var(--font-mono);transition:border-color .3s}
-.proj:hover .mini{border-color:rgba(255,255,255,.22)}
-.mini-bar{display:flex;align-items:center;gap:7px;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02)}
-.mini-dots{display:flex;gap:3px}
-.mini-dots i{width:4px;height:4px;border-radius:50%;background:#3f3f46;display:block}
-.mini-url{font-size:7.5px;color:#a6a6b0;letter-spacing:.02em}
-.mini-badge{margin-left:auto;font-size:6.5px;color:#d6d6de;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:2px 6px;letter-spacing:.03em;transition:background .25s,color .25s}
-.proj:hover .mini-badge{background:rgba(255,255,255,.16);color:#fff}
-.mini-body{display:flex;flex:1;min-height:0}
-.mini-side{width:64px;flex:0 0 64px;border-right:1px solid rgba(255,255,255,.055);padding:6px;display:flex;flex-direction:column;gap:4px}
-.mini-side span{font-size:6.5px;color:#63636d;padding-left:6px;position:relative;line-height:1.6}
-.mini-side span::before{content:'';position:absolute;left:0;top:5px;width:2.5px;height:2.5px;border-radius:50%;border:1px solid rgba(255,255,255,.24)}
-.mini-side span.on{color:#dcdce4}
-.mini-side span.on::before{background:#fff;border-color:#fff}
-.mini-main{flex:1;padding:6px 7px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.mini-title{font-family:var(--font-ui);font-size:9.5px;font-weight:700;color:#f2f2f5;margin-bottom:1px}
-.mini-row{display:flex;align-items:center;gap:5px;height:16px;padding:0 6px;border-radius:4px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.04);font-size:6.5px;color:#9d9da6;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:background .25s,border-color .25s,transform .25s}
-.mini-row.hi{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.16);color:#ececf2}
-.proj:hover .mini-row.hi{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.30);transform:translateX(2px)}
-.mini-row.dim{opacity:.65}
-.mini-row i{width:4px;height:4px;border-radius:50%;border:1px solid rgba(255,255,255,.35);flex:0 0 4px}
-.mini-row.hi i{background:#fff;border-color:#fff}
-
-/* mini CVclick */
-.cv-stack{position:relative;width:192px;height:126px}
-.cv-back{
-  position:absolute;left:0;top:6px;width:124px;height:110px;border-radius:8px;
-  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);
-  padding:9px;display:flex;flex-direction:column;gap:5px;
-  transition:transform .35s cubic-bezier(.16,1,.3,1);
-}
-.cv-name{font-family:var(--font-ui);font-size:9px;font-weight:700;color:#ececf0;margin-bottom:2px}
-.cv-back .ln{height:3px;border-radius:2px;background:rgba(255,255,255,.13)}
-.cv-front{
-  position:absolute;right:0;bottom:0;width:116px;height:104px;border-radius:8px;
-  background:#151518;border:1px solid rgba(255,255,255,.24);
-  padding:9px;display:flex;flex-direction:column;gap:5px;
-  box-shadow:0 14px 28px -10px #000,inset 0 1px 0 rgba(255,255,255,.18);
-  transition:transform .35s cubic-bezier(.16,1,.3,1),border-color .3s;
-}
-.proj:hover .cv-back{transform:translate(-5px,-2px) rotate(-1.5deg)}
-.proj:hover .cv-front{transform:translate(5px,-3px) rotate(1.4deg);border-color:rgba(255,255,255,.45)}
-.cv-match{
-  align-self:flex-start;font:600 6.5px var(--font-mono);letter-spacing:.04em;
-  color:#ededf2;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);
-  padding:1.5px 5px;border-radius:999px;margin-bottom:2px;
-}
-.cv-front .ln{height:3px;border-radius:2px;background:rgba(255,255,255,.22)}
-.cv-btn{
-  margin-top:auto;height:15px;border-radius:999px;
-  background:var(--chrome-fill);color:#09090b;
-  font:700 6.5px var(--font-ui);display:grid;place-items:center;letter-spacing:.02em;
-}
-.ln.w50{width:50%}.ln.w60{width:60%}.ln.w75{width:75%}.ln.w80{width:80%}.ln.w90{width:90%}
-
-/* ----------------------------------------------------- CATALOG & SEGMENTED */
-.card{
-  display:flex;flex-direction:column;justify-content:space-between;gap:14px;
-  border-radius:15px;padding:16px;
-  background:
-    linear-gradient(180deg,#151517 0%,#0f0f11 100%) padding-box,
-    radial-gradient(240px circle at var(--mx, -999px) var(--my, -999px),
-      #ffffff calc(var(--lit, 0) * 18%),
-      rgba(255,255,255,calc(var(--lit, 0) * 0.92)) 32%,
-      rgba(255,255,255,calc(var(--lit, 0) * 0.42)) 52%,
-      rgba(255,255,255,.11) 72%,
-      rgba(255,255,255,.11) 100%) border-box;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.09);
-  cursor:pointer;
-}
-.card h3{margin:0;font-size:14.5px;font-weight:700;letter-spacing:-.012em;color:#f3f3f6}
-.card p{margin:0;font-size:12px;line-height:1.55;color:#8e8e98;text-wrap:pretty}
-
+.proj-tags{display:flex;flex-wrap:wrap;gap:6px}
+.proj-tags .pill{font-size:11px;padding:3px 10px}
 /* ------------------------------------------- STACK FOLDER-TAB CARDS */
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:26px}
 .chips .pill{padding:5px 12px;font-size:11px}
@@ -625,7 +485,7 @@ button.pill.active .count{opacity:.78}
 /* ----------------------------------------------------------------- FOOTER */
 .foot{
   display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
-  padding:22px clamp(22px,4.4vw,44px);
+  padding:22px var(--aire);
   border-top:1px solid rgba(255,255,255,.06);
   background:rgba(255,255,255,.01);
 }
@@ -637,36 +497,6 @@ button.pill.active .count{opacity:.78}
   margin-top:24px;text-align:center;
   font:500 10px var(--font-mono);letter-spacing:.26em;color:#72727c;
   text-transform:uppercase;user-select:none;
-}
-
-/* --------------------------------------------------------- CONIC BEAM HOVER */
-.card:hover{
-  transform:translateY(-2.5px);
-  background:
-    linear-gradient(180deg,#17171a 0%,#0f0f11 100%) padding-box,
-    conic-gradient(from var(--beam-angle, 0deg),
-      rgba(255,255,255,.10) 0deg,
-      rgba(255,255,255,.10) 235deg,
-      rgba(255,255,255,.32) 280deg,
-      rgba(255,255,255,.80) 325deg,
-      #ffffff 345deg,
-      rgba(255,255,255,.10) 360deg) border-box;
-  animation:spin-beam 2.2s linear infinite;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 18px -4px rgba(255,255,255,.30),0 20px 38px -18px #000;
-}
-.proj:hover{
-  transform:translateY(-3px);
-  background:
-    linear-gradient(180deg,#19191d 0%,#101012 62%,#0c0c0e 100%) padding-box,
-    conic-gradient(from var(--beam-angle, 0deg),
-      rgba(255,255,255,.11) 0deg,
-      rgba(255,255,255,.11) 235deg,
-      rgba(255,255,255,.32) 280deg,
-      rgba(255,255,255,.80) 325deg,
-      #ffffff 345deg,
-      rgba(255,255,255,.11) 360deg) border-box;
-  animation:spin-beam 2.2s linear infinite;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 22px -4px rgba(255,255,255,.34),0 26px 48px -26px #000;
 }
 
 /* ----------------------------------------------------- MODALS & CMD PALETTE */
@@ -681,7 +511,7 @@ button.pill.active .count{opacity:.78}
 }
 .overlay.open{opacity:1;pointer-events:auto}
 .modal-card{
-  position:relative;width:100%;max-width:576px;border-radius:20px;
+  position:relative;width:100%;max-width:680px;border-radius:20px;
   background:linear-gradient(180deg,#17171a 0%,#0c0c0e 100%);
   border:1px solid rgba(255,255,255,.18);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 42px 96px -24px #000,0 0 46px rgba(255,255,255,.06);
@@ -700,11 +530,11 @@ button.pill.active .count{opacity:.78}
   padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.075);
   background:rgba(255,255,255,.02);
 }
-.modal-meta{display:flex;align-items:center;gap:8px;font:500 10.5px var(--font-mono);color:#91919c;text-transform:uppercase;letter-spacing:.08em}
+.modal-meta{display:flex;align-items:center;gap:8px;font:500 12.5px var(--font-ui);color:#a8a8b2}
 .modal-body{padding:22px 22px 20px}
 .modal-title{margin:0 0 8px;font-family:var(--font-serif);font-size:33px;font-weight:600;line-height:1.06;color:#fff}
 .modal-desc{margin:0 0 18px;font-size:13.5px;line-height:1.62;color:#a4a4ae}
-.modal-list-title{font:500 10px var(--font-mono);text-transform:uppercase;letter-spacing:.14em;color:#72727c;margin:0 0 10px}
+.modal-list-title{font:600 13px var(--font-ui);color:#f0f0f4;margin:0 0 8px}
 .modal-list{margin:0 0 18px;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
 .modal-list li{position:relative;padding-left:16px;font-size:12.5px;line-height:1.52;color:#ccccd4}
 .modal-list li::before{
@@ -731,21 +561,13 @@ button.pill.active .count{opacity:.78}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* ------------------------------------------------------------- ANIMATIONS */
-@keyframes spin-beam{to{--beam-angle:360deg}}
-@keyframes pulse{0%,100%{opacity:.35;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}
-@keyframes flare{0%,100%{opacity:.55;transform:translateX(-50%) scaleX(.82)}50%{opacity:1;transform:translateX(-50%) scaleX(1.22)}}
-@keyframes twinkle{0%,100%{opacity:.28;transform:scale(.82)}50%{opacity:1;transform:scale(1.16)}}
-@keyframes btn-beam{0%{transform:translateX(-200%) skewX(-22deg)}34%,100%{transform:translateX(340%) skewX(-22deg)}}
-@keyframes breathe{0%,100%{opacity:.25;transform:scaleY(.86)}50%{opacity:.85;transform:scaleY(1.05)}}
-@keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(46px,-34px,0) scale(1.14)}}
-@keyframes edge-x{0%{transform:translateX(0);opacity:0}8%{opacity:.95}72%{opacity:.95}88%{opacity:0}100%{transform:translateX(305%);opacity:0}}
+@keyframes btn-beam{0%{transform:translateX(-200%) skewX(-22deg)}100%{transform:translateX(340%) skewX(-22deg)}}
 
 .js .reveal{opacity:0;transform:translateY(12px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
 .js .reveal.in{opacity:1;transform:none}
 
 /* -------------------------------------------------------------- RESPONSIVE */
 @media (max-width:980px){
-  .grid-3{grid-template-columns:repeat(2,1fr)}
   .nav-links > a:not(.chrome-btn){display:none}
   .menu-btn{display:grid}
   .ruler,.corner{display:none}
@@ -761,12 +583,9 @@ button.pill.active .count{opacity:.78}
   .section{padding:26px 16px}
   .sec-rule{display:none}
   .sec-head{justify-content:space-between}
-  .grid-3{grid-template-columns:1fr}
-  .preview{height:186px}
   .foot{flex-direction:column;align-items:flex-start;gap:14px;padding:18px 16px}
   .caption{letter-spacing:.16em;font-size:9px}
-  .streak,.orb,.edge-sweep{display:none}
-  .chrome-btn,.glass-btn{padding:10px 20px;font-size:12.5px}
+  .streak,.orb,  .chrome-btn,.glass-btn{padding:10px 20px;font-size:12.5px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition-duration:.001ms!important}
@@ -785,33 +604,25 @@ button.pill.active .count{opacity:.78}
 .modal-para{margin:0 0 16px;font-size:13px;line-height:1.62;color:#c4c4cc}
 .modal-para.result{color:#f0f0f4;padding:11px 13px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12)}
 .modal-para.muted{color:#8e8e98;font-size:12px}
-.modal-body{max-height:min(62vh,560px);overflow-y:auto}
+.modal-card{display:flex;flex-direction:column;max-height:min(100%,860px)}
+.modal-top,.modal-foot{flex:none}
+.modal-body{flex:0 1 auto;min-height:0;overflow-y:auto}
 .private-note{font:500 10.5px var(--font-mono);color:#9a9aa4;cursor:pointer;background:none;border:0;padding:0;border-bottom:1px dashed rgba(255,255,255,.25)}
 .private-note:empty{display:none}
 .private-note:hover{color:#fff}
-.about{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
-.about-text,.about-facts,.contact-card{
-  border-radius:15px;padding:20px;margin:0;
-  background:linear-gradient(180deg,#151517,#0d0d0f) padding-box,
-    radial-gradient(220px circle at var(--mx,-999px) var(--my,-999px),#fff calc(var(--lit,0) * 18%),rgba(255,255,255,calc(var(--lit,0) * .92)) 32%,rgba(255,255,255,calc(var(--lit,0) * .42)) 52%,rgba(255,255,255,.11) 72%,rgba(255,255,255,.11) 100%) border-box;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-.about-text p{margin:0 0 12px;font-size:14px;line-height:1.7;color:#c9c9d1;text-wrap:pretty}
+.about-text p{margin:0 0 14px;font-size:16px;line-height:1.7;color:#c9c9d1;text-wrap:pretty}
 .about-text p:last-of-type{margin-bottom:16px}
-.about-facts{display:flex;flex-direction:column;gap:0}
-.about-facts > div{display:flex;flex-direction:column;gap:3px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
-.about-facts > div:last-child{border-bottom:0}
-.about-facts dt{font:500 9.5px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:#6e6e78}
-.about-facts dd{margin:0;font-size:13px;color:#ededf2}
-.contact-card{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:26px}
+.about-facts dt{font:500 12.5px var(--font-ui);color:#8e8e98}
+.about-facts dd{margin:0;font-size:15px;color:#ededf2}
 .contact-lead{margin:0;font-family:var(--font-serif);font-size:clamp(22px,2.6vw,30px);font-weight:600;line-height:1.2;color:#fff;max-width:640px}
 .contact-actions{display:flex;flex-wrap:wrap;gap:10px}
-.contact-loc{margin:0;display:flex;align-items:center;gap:8px;font:500 11px var(--font-mono);color:#8a8a94}
+.contact-loc{margin:0;display:flex;align-items:center;gap:9px;font-size:14px;color:#a4a4ae}
 .foot-privacy{color:#6a6a74}
 
 [hidden]{display:none!important}
-.contact-form{width:100%;max-width:720px;display:flex;flex-direction:column;gap:12px}
+.contact-form{width:100%;display:flex;flex-direction:column;gap:12px}
 .cf-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.contact-form label{display:flex;flex-direction:column;gap:6px;font:500 10px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:#7d7d88}
+.contact-form label{display:flex;flex-direction:column;gap:7px;font:500 13px var(--font-ui);color:#b4b4be}
 .contact-form input,.contact-form textarea,.contact-form select{width:100%;padding:11px 14px;border-radius:12px;background:linear-gradient(180deg,#121214,#0d0d0f);
   border:1px solid rgba(255,255,255,.13);color:#f2f2f5;font:400 14px var(--font-ui);letter-spacing:0;text-transform:none;
   box-shadow:inset 0 1px 3px rgba(0,0,0,.6);transition:border-color .2s,box-shadow .2s;resize:vertical}
@@ -821,79 +632,162 @@ button.pill.active .count{opacity:.78}
 .cf-status.ok{color:#cfeedd}.cf-status.err{color:#ffb4b4}
 .contact-form button[disabled]{opacity:.6;cursor:wait}
 @media (max-width:640px){ .cf-row{grid-template-columns:1fr} }
-@media (max-width:980px){ .about{grid-template-columns:1fr} }
 @media (max-width:640px){ .lang-switch button{padding:4px 5px} .contact-form input,.contact-form textarea,.contact-form select{font-size:16px} }
 .contact-form input,.contact-form textarea,.contact-form select{scroll-margin-top:110px}
 @media (pointer:coarse){ .lang-switch button{position:relative;min-width:28px;height:26px} .lang-switch button::after{content:"";position:absolute;inset:-9px 0} .icon-round{width:42px;height:42px} [data-i18n="modal.hint"]{display:none} }
 
-/* v3 — simplified layout */
-.preview.shot{padding:0;background:#0b0b0b}
-.preview.shot img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block;transition:transform .5s cubic-bezier(.16,1,.3,1)}
-.proj:hover .preview.shot img{transform:scale(1.03)}
-.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.prow{width:100%;display:grid;grid-template-columns:200px 1fr auto 20px;align-items:center;gap:18px;padding:14px 18px;border-radius:13px;cursor:pointer;text-align:left;font:inherit;color:inherit;
-  background:linear-gradient(180deg,#141416,#0e0e10) padding-box,
-    radial-gradient(240px circle at var(--mx,-999px) var(--my,-999px),#fff calc(var(--lit,0) * 18%),rgba(255,255,255,calc(var(--lit,0) * .92)) 32%,rgba(255,255,255,calc(var(--lit,0) * .42)) 52%,rgba(255,255,255,.09) 72%,rgba(255,255,255,.09) 100%) border-box;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);transition:transform .2s}
-.prow:hover{transform:translateX(3px)}
-.prow-name{font-size:14px;font-weight:700;color:#f3f3f6;letter-spacing:-.01em}
-.prow-line{font-size:12.5px;color:#9a9aa4;line-height:1.5}
-.prow-status{font:500 9.5px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:#c6c6ce;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.14);white-space:nowrap}
-.prow-arrow{color:#6e6e78;transition:color .2s,transform .2s}
-.prow:hover .prow-arrow{color:#fff;transform:translateX(2px)}
-.stack-title{font:500 9.5px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:#6e6e78;margin:6px 0 10px}
-.about-text .chips{margin-bottom:16px}
-@media (max-width:760px){ .prow{grid-template-columns:1fr auto;gap:6px 12px} .prow-line{grid-column:1 / -1;grid-row:2} .prow-arrow{display:none} }
-
-
-.exp-card{margin-top:14px;border-radius:15px;padding:22px;
-  background:linear-gradient(180deg,#151517,#0d0d0f) padding-box,
-    radial-gradient(220px circle at var(--mx,-999px) var(--my,-999px),#fff calc(var(--lit,0) * 18%),rgba(255,255,255,calc(var(--lit,0) * .92)) 32%,rgba(255,255,255,calc(var(--lit,0) * .42)) 52%,rgba(255,255,255,.11) 72%,rgba(255,255,255,.11) 100%) border-box;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-.exp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
-.exp-head h3{margin:0;font-size:17px;font-weight:700;color:#f5f5f7;letter-spacing:-.015em}
-.exp-company{font-size:13px;color:#b8b8c0;margin-top:2px}
-.exp-dates{font:500 10.5px var(--font-mono);color:#c6c6ce;padding:3px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);white-space:nowrap}
-.exp-note{margin:10px 0 12px;font-size:12px;color:#85858e;font-style:italic}
-.exp-list{margin:0 0 14px;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
-.exp-list li{position:relative;padding-left:16px;font-size:13px;line-height:1.6;color:#c9c9d1}
-.exp-list li::before{content:'';position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:#f0f0f4;box-shadow:0 0 8px rgba(255,255,255,.6)}
-.exp-stack{font:500 10.5px var(--font-mono);color:#7d7d88;letter-spacing:.02em;line-height:1.6}
-
-/* ---- two lanes: intro strip, price + CTA on cards, lanes, live demos */
-.intro{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(22px,4vw,50px);align-items:end;
-  padding:clamp(34px,5vw,58px) clamp(22px,4.4vw,44px) clamp(6px,1.4vw,14px)}
-.intro h1{font-family:var(--font-serif);font-weight:600;font-size:clamp(32px,4.7vw,58px);line-height:1.02;letter-spacing:-.016em;margin:0;color:#fff;text-wrap:balance;
+/* ------------------------------------------------- PORTADA Y ESCRITORIO */
+.intro{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(22px,4vw,64px);align-items:end;padding:clamp(28px,3.6vw,54px) var(--aire) 0}
+.intro h1{font-family:var(--font-serif);font-weight:600;font-size:clamp(34px,4.5vw,66px);line-height:1;letter-spacing:-.016em;margin:0;color:#fff;text-wrap:balance;
   text-shadow:0 0 32px rgba(255,255,255,.22),-1px 0 14px rgba(120,220,255,.16),1px 0 14px rgba(180,120,255,.14),0 12px 32px rgba(0,0,0,.85)}
 .intro-avail{margin-bottom:14px}
-.intro-side p{margin:0 0 18px;font-size:14.5px;line-height:1.65;color:#c9c9d1;max-width:44ch;text-wrap:pretty}
+.intro-side p{margin:0 0 18px;font-size:16px;line-height:1.6;color:#d3d3da;max-width:46ch;text-wrap:pretty}
 .intro-actions{display:flex;flex-wrap:wrap;gap:10px}
-.price-tag{font:600 10px var(--font-mono);letter-spacing:.03em;color:#ececf2;border-color:rgba(255,255,255,.26)}
-.proj-cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px;padding-top:13px;border-top:1px solid rgba(255,255,255,.07)}
-.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:15px}
-.lane{display:flex;flex-direction:column;gap:5px;padding:15px 18px;border-radius:13px;text-decoration:none;
+.mesa{position:relative;margin-top:clamp(-46px,-2.4vw,-14px)}
+.mesa img{width:100%;height:auto;aspect-ratio:2720/1339;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 17%,#000 90%,transparent);mask-image:linear-gradient(180deg,transparent 0,#000 17%,#000 90%,transparent)}
+.rotulos{position:absolute;left:0;right:0;bottom:1.2%;height:0}
+.rotulos a{--tono:#fff;position:absolute;left:var(--x);bottom:0;transform:translateX(-50%);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;line-height:1.2;white-space:nowrap;color:#f4f4f6;text-decoration:none;
+  background:rgba(12,12,15,.86);border:1px solid color-mix(in srgb,var(--tono) 42%,transparent);transition:border-color .2s,background .2s,color .2s}
+.rotulos a::before{content:'';position:absolute;left:50%;bottom:100%;width:1px;height:clamp(12px,2.2vw,34px);background:linear-gradient(0deg,color-mix(in srgb,var(--tono) 70%,transparent),transparent)}
+.rotulos a:hover{background:var(--tono);border-color:var(--tono);color:#09090b}
+.vivo{display:flex;align-items:center;gap:clamp(18px,3.4vw,54px);padding:18px var(--aire) 0}
+.vivo p{margin:0;font-size:14px;line-height:1.45;color:#a9a9b3;text-wrap:pretty}
+.vivo .glass-btn{margin-left:auto;flex:none}
+.vivo-tiempo > span{font-size:12.5px;color:#8e8e98}
+.vivo-tiempo p{display:flex;align-items:center;gap:12px}
+.vivo-tiempo b{font:600 38px/1 var(--font-serif);font-variant-numeric:lining-nums;color:#fff}
+.vivo-vuelo{display:flex;align-items:center;gap:14px;min-width:0}
+.vivo-vuelo b{display:block;font-size:15px;color:#f4f4f6}
+.radar{flex:none;width:58px;height:58px;fill:none;stroke:rgba(120,255,170,.26);stroke-width:.6}
+.radar #v-puntos{fill:#8dffb6;stroke:none}.radar .cerca{fill:#fff}
+.barrido{fill:rgba(120,255,170,.17);stroke:none;animation:gira 5s steps(75) infinite}
+.vivo.quieto .barrido{animation-play-state:paused}
+@keyframes gira{to{transform:rotate(360deg)}}
+/* ------------------------------------------------------------- PRODUCTOS */
+.prods{display:flex;flex-direction:column;gap:clamp(44px,5.4vw,88px)}
+.prod{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:clamp(24px,3.6vw,58px);align-items:center;scroll-margin-top:84px}
+#vekral{--tono:#ffc25e}#promptnow{--tono:#b48cff}#cvclick{--tono:#6fd8a6}
+.prod-img{aspect-ratio:3/2;border-radius:18px;overflow:hidden;cursor:pointer;background:#0c0c0e;border:1px solid rgba(255,255,255,.13);box-shadow:0 40px 90px -50px color-mix(in srgb,var(--tono) 60%,transparent),0 30px 60px -40px #000}
+.prod-img picture,.prod-img img{display:block;width:100%;height:100%}
+.prod-img img{object-fit:cover}
+.prod-img.cambia picture:not([hidden]) img{animation:asoma .4s ease}
+@keyframes asoma{from{opacity:.25}}
+.prod-vistas{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:14px;padding-left:2px}
+.prod-vistas button{position:relative;padding:8px 0;border:0;background:none;font-size:14px;font-weight:500;color:#9a9aa4;cursor:pointer;transition:color .2s}
+.prod-vistas button::after{content:'';position:absolute;left:0;right:0;bottom:2px;height:2px;border-radius:2px;background:var(--tono);transform:scaleX(0);transform-origin:0 50%;transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.prod-vistas button:hover{color:#fff}
+.prod-vistas button[aria-pressed=true]{color:#fff}
+.prod-vistas button[aria-pressed=true]::after{transform:none}
+.prod-txt > *{margin:0}
+.prod-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.prod-cat{font-size:15px;color:var(--tono)}
+.prod-cab .pill{font-size:12.5px;padding:4px 12px;color:#ececf2}
+.prod-txt h3{margin:10px 0 14px;font-family:var(--font-serif);font-size:clamp(38px,4vw,58px);font-weight:600;line-height:1;letter-spacing:-.012em;color:#fff;text-shadow:0 0 34px color-mix(in srgb,var(--tono) 46%,transparent)}
+.prod-linea{font-size:clamp(16px,1.3vw,18.5px);line-height:1.55;color:#e6e6ec;text-wrap:pretty}
+.prod-prob{margin:12px 0 20px;font-size:14.5px;line-height:1.6;color:#9a9aa4;text-wrap:pretty}
+.prod-txt .prod-prob{margin:12px 0 20px}
+.prod-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px}
+.prod-txt .prod-cta{margin-top:24px}
+.enlace{padding:10px 4px;border:0;background:none;font-size:14px;font-weight:600;color:#d6d6de;text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:5px;cursor:pointer;transition:color .2s,text-decoration-color .2s}
+.enlace:hover{color:#fff;text-decoration-color:currentColor}
+.lanes-tit{margin:clamp(48px,5.4vw,84px) 0 16px;font-size:20px;font-weight:700;letter-spacing:-.018em;color:#f6f6f8}
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.lane{display:flex;flex-direction:column;gap:6px;padding:20px 22px;border-radius:14px;text-decoration:none;
   background:linear-gradient(180deg,#151518 0%,#0e0e10 100%);border:1px solid rgba(255,255,255,.10);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 28px -22px #000}
 .lane:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 22px rgba(255,255,255,.08),0 14px 28px -22px #000}
-.lane b{font-size:13.5px;font-weight:700;letter-spacing:-.012em;color:#f4f4f6}
-.lane span{font-size:12.5px;line-height:1.5;color:#93939e}
-.exp-card.solo{margin-top:0}
+.lane b{font-size:16px;font-weight:700;letter-spacing:-.012em;color:#f4f4f6}
+.lane span{font-size:14px;line-height:1.5;color:#9a9aa4}
+/* ----------------------------------------------------------- EXPERIENCIA */
+.exp{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);align-items:center;position:relative}
+.exp > img{width:100%;height:calc(100% - 76px);min-height:0;object-fit:cover;object-position:62% 50%;border-radius:18px;border:1px solid rgba(255,255,255,.12)}
+.tique{position:relative;z-index:1;margin-left:clamp(-70px,-4vw,-24px);padding:30px clamp(22px,2.4vw,38px) 28px;background:#f3f0e9;color:#1a1a1e;filter:drop-shadow(0 34px 50px rgba(0,0,0,.65))}
+.tique::before,.tique::after{content:'';position:absolute;left:0;right:0;height:7px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7'%3E%3Cpath d='M0 0h14L7 7z' fill='%23f3f0e9'/%3E%3C/svg%3E") 50% 0/14px 7px repeat-x}
+.tique::after{top:calc(100% - .5px)}
+.tique::before{bottom:calc(100% - .5px);transform:scaleY(-1)}
+.tique p{margin:0}
+.tique header{text-align:center;padding-bottom:18px;border-bottom:2px dashed #b9b4a8}
+.tique h3{margin:0 0 6px;font-family:var(--font-serif);font-size:34px;font-weight:700;line-height:1}
+.tique header p{font-size:15px;color:#4b4a4c}
+.tique ol{list-style:none;margin:0;padding:0}
+.tique li{padding-top:16px}
+.tique li b{font-size:16.5px}
+.tique li p{margin-top:3px;font-size:14.5px;line-height:1.52;color:#3c3b3e;text-wrap:pretty}
+.tique-pie{padding-top:15px;border-top:2px dashed #b9b4a8;font-size:14px;color:#4b4a4c}
+.tique .tique-pie{margin-top:18px}
+.tique .tique-nota{margin-top:8px;font-size:14px;color:#4b4a4c}
+.tique .tique-total{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 12px;font:700 32px/1 var(--font-serif);font-variant-numeric:lining-nums}
+.barras{height:44px;background:repeating-linear-gradient(90deg,#1a1a1e 0 2px,transparent 2px 5px,#1a1a1e 5px 9px,transparent 9px 11px,#1a1a1e 11px 12px,transparent 12px 17px)}
+.tique .tique-gracias{margin-top:12px;text-align:center;font-size:14px}
+/* -------------------------------------------------------- OTROS PROYECTOS */
+.otros{list-style:none;margin:0 0 30px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.otros li{display:flex}
+.otro{width:100%;display:flex;flex-direction:column;padding:0;border-radius:16px;overflow:hidden;cursor:pointer;text-align:left;font:inherit;color:inherit;background:linear-gradient(180deg,#151517,#0e0e10);border:1px solid rgba(255,255,255,.11);transition:border-color .2s}
+.otro:hover{border-color:rgba(255,255,255,.4)}
+.otro img{width:100%;height:auto;aspect-ratio:1.6;object-fit:cover}
+.otro-txt{display:flex;flex-direction:column;flex:1;gap:6px;padding:18px 20px 20px}
+.otro-txt b{font-size:18px;font-weight:700;letter-spacing:-.014em;color:#f3f3f6}
+.otro-txt span{font-size:14px;line-height:1.55;color:#a2a2ac;text-wrap:pretty}
+.otro-txt small,.prow-status{font-size:13px;color:#c6c6ce}
+.otro-txt small{margin-top:auto;padding-top:6px}
+.plist{list-style:none;margin:0;padding:0;border-top:1px solid rgba(255,255,255,.1)}
+.prow{width:100%;display:grid;grid-template-columns:minmax(150px,1fr) 3.4fr 130px;align-items:baseline;gap:26px;padding:19px 6px;border:0;border-bottom:1px solid rgba(255,255,255,.1);cursor:pointer;text-align:left;font:inherit;color:inherit;background:none;transition:background .2s}
+.prow::before{display:none}
+.prow:hover{background:rgba(255,255,255,.045)}
+.prow-name{font-size:17px;font-weight:700;color:#f3f3f6;letter-spacing:-.01em}
+.prow-status{text-align:right}
+.prow-line{font-size:14.5px;color:#a2a2ac;line-height:1.5}
+/* ------------------------------------------------- SOBRE MÍ Y CONTACTO */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(24px,4vw,64px);align-items:center}
+.about > img{width:100%;height:auto;border-radius:18px;border:1px solid rgba(255,255,255,.12)}
+.stack-title{margin:22px 0 10px;font-size:14px;font-weight:600;color:#f0f0f4}
+.about-text .chips{margin-bottom:22px}
+.about-text .chips .pill{font-size:13px;padding:5px 13px}
+.about-facts{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;margin:0;padding-top:20px;border-top:1px solid rgba(255,255,255,.1)}
+.contacto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,4vw,64px);align-items:start}
+.contacto .contact-lead{font-size:clamp(27px,3vw,42px);line-height:1.1;text-wrap:balance}
+.contacto .contact-loc{margin-top:20px}
+.contact-form input,.contact-form textarea,.contact-form select{font-size:16px}
 .contact-form select{appearance:none;-webkit-appearance:none;color-scheme:dark;cursor:pointer;
   background-image:linear-gradient(45deg,transparent 50%,#9a9aa4 50%),linear-gradient(135deg,#9a9aa4 50%,transparent 50%),linear-gradient(180deg,#121214,#0d0d0f);
   background-position:calc(100% - 19px) 50%,calc(100% - 14px) 50%,0 0;background-size:5px 5px,5px 5px,100% 100%;background-repeat:no-repeat}
-@keyframes demo-rise{from{opacity:0;transform:translateY(6px)}}
-@keyframes demo-draw{from{transform:scaleX(0)}}
-@keyframes demo-pop{0%{opacity:0;transform:scale(.6)}60%{transform:scale(1.12)}}
-.demo.run .mini-row{animation:demo-rise .55s cubic-bezier(.16,1,.3,1) both}
-.demo.run .mini-row:nth-child(2){animation-delay:.4s}.demo.run .mini-row:nth-child(3){animation-delay:1.2s}.demo.run .mini-row:nth-child(4){animation-delay:2s}
-.demo.run .mini-badge{animation:demo-pop .5s 2.8s both}
-.demo .cv-stack .ln{transform-origin:left center}
-.demo.run .cv-stack .ln{animation:demo-draw .6s cubic-bezier(.16,1,.3,1) both}
-.demo.run .cv-back .ln:nth-child(3){animation-delay:.15s}.demo.run .cv-back .ln:nth-child(4){animation-delay:.3s}.demo.run .cv-back .ln:nth-child(5){animation-delay:.45s}
-.demo.run .cv-front .ln:nth-child(2){animation-delay:.9s}.demo.run .cv-front .ln:nth-child(3){animation-delay:1.3s}.demo.run .cv-front .ln:nth-child(4){animation-delay:1.7s}
-.demo.run .cv-btn{animation:demo-pop .5s 2.5s both}
-@media (max-width:980px){ .intro{grid-template-columns:1fr;align-items:start} .lanes{grid-template-columns:1fr} }
-@media (max-width:640px){ .intro{padding:26px 16px 4px} }
+.foot-id{font-size:13.5px}
+.foot-datos{flex-basis:100%;margin:0;font-size:12.5px;line-height:1.6;color:#8a8a94}
+.foot-datos a{color:#b8b8c0;text-underline-offset:3px}
+.modal-img{width:100%;height:auto;aspect-ratio:1.9;object-fit:cover;border-radius:12px;margin-bottom:18px;border:1px solid rgba(255,255,255,.1)}
+.modal-hint{font-size:12.5px;color:#8a8a94}
+@media (max-height:520px){ .overlay{padding:8px} .modal-top{padding:8px 16px} .modal-foot{padding:8px 16px} .modal-hint{display:none} .modal-img{aspect-ratio:3} }
+.modal-desc{font-size:15px}.modal-para,.modal-list li{font-size:14.5px}.modal-para.muted,.private-note{font-size:13px;font-family:var(--font-ui)}
+/* ------------------------------------------------------------- ESTRECHO */
+@media (max-width:1080px){ .rotulos a:last-child{display:none} }
+@media (max-width:980px){
+  .intro{grid-template-columns:1fr;align-items:start}
+  .prod,.exp,.about,.contacto{grid-template-columns:minmax(0,1fr)}
+  .vivo{flex-wrap:wrap}
+  .exp > img{height:auto}
+  .tique{margin:-46px clamp(14px,5vw,60px) 0}
+  .otros{grid-template-columns:1fr 1fr}
+  .rotulos a{padding:6px 11px;font-size:12px}
+}
+@media (max-width:760px){
+  .mesa{margin-top:-6px}
+  .mesa img{aspect-ratio:1100/809;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 92%,transparent);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 92%,transparent)}
+  .rotulos{display:none}
+  .lanes,.otros{grid-template-columns:1fr}
+  .prow{grid-template-columns:1fr auto;gap:5px 14px}
+  .prow-line{grid-column:1/-1;grid-row:2}
+}
+@media (max-width:640px){
+  :root{--aire:18px}
+  .intro{padding-top:24px}
+  .vivo{flex-direction:column;align-items:flex-start;gap:16px}
+  .vivo .glass-btn{margin-left:0}
+  .prod-img{aspect-ratio:1}
+  .prod-vistas{gap:2px 16px}
+  .prod-vistas button{padding:11px 0;font-size:13.5px}
+  .tique{margin:-30px 8px 0}
+  .modal-hint,.modal-meta span:nth-child(n+3){display:none}
+}
 </style>
 </head>
 <body>
@@ -915,8 +809,6 @@ button.pill.active .count{opacity:.78}
     <span class="glint lg c4" aria-hidden="true"></span>
     <span class="edge-glow left" aria-hidden="true"></span>
     <span class="edge-glow right" aria-hidden="true"></span>
-    <span class="edge-sweep top" aria-hidden="true"></span>
-    <span class="edge-sweep bottom" aria-hidden="true"></span>
 
     <div class="window">
       <div class="titlebar">
@@ -943,6 +835,8 @@ button.pill.active .count{opacity:.78}
           <nav class="nav-links" data-i18n-attr="aria-label:nav.map" aria-label="Secciones">
             <a href="#proyectos" data-i18n="nav.products">Productos</a>
             <a href="#experiencia" data-i18n="nav.exp">Experiencia</a>
+            <a href="#otros" data-i18n="nav.projects">Proyectos</a>
+            <a href="#sobre-mi" data-i18n="nav.about">Sobre mí</a>
             <a class="chrome-btn sm" href="#contacto" data-track="nav-contact"><span data-i18n="nav.contact">Contacto</span></a>
             <button class="icon-sq menu-btn" id="menu-toggle" type="button" data-i18n-attr="aria-label:nav.menu" aria-label="Menú" aria-controls="mobile-drawer" aria-expanded="false">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -950,11 +844,11 @@ button.pill.active .count{opacity:.78}
           </nav>
         </header>
         <div class="mobile-drawer" id="mobile-drawer">
-          <a href="#proyectos"><span data-i18n="nav.products">Productos</span> <span>01</span></a>
-          <a href="#experiencia"><span data-i18n="nav.exp">Experiencia</span> <span>02</span></a>
-          <a href="#otros"><span data-i18n="nav.projects">Proyectos</span> <span>03</span></a>
-          <a href="#sobre-mi"><span data-i18n="nav.about">Sobre mí</span> <span>04</span></a>
-          <a href="#contacto"><span data-i18n="nav.contact">Contacto</span> <span>05</span></a>
+          <a href="#proyectos"><span data-i18n="nav.products">Productos</span></a>
+          <a href="#experiencia"><span data-i18n="nav.exp">Experiencia</span></a>
+          <a href="#otros"><span data-i18n="nav.projects">Proyectos</span></a>
+          <a href="#sobre-mi"><span data-i18n="nav.about">Sobre mí</span></a>
+          <a href="#contacto"><span data-i18n="nav.contact">Contacto</span></a>
         </div>
         <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
       </div>
@@ -965,7 +859,7 @@ button.pill.active .count{opacity:.78}
         <section class="intro">
           <h1 data-i18n="intro.title">Hago productos de software enteros y los pongo en producción.</h1>
           <div class="intro-side">
-            <div class="hero-kicker intro-avail"><span class="live"></span><span data-i18n="intro.avail">Disponible · puesto o encargos</span></div>
+            <div class="hero-kicker intro-avail"><span class="live"></span><span data-i18n="intro.avail">Disponible para un puesto o un encargo</span></div>
             <p data-i18n="intro.lead">Soy Pau, desarrollador full-stack en Barcelona. Tengo tres productos propios publicados y tres años de experiencia haciendo software para tiendas.</p>
             <div class="intro-actions">
               <a class="chrome-btn" href="#proyectos" data-track="intro-products"><span data-i18n="intro.cta1">Probar mis productos</span></a>
@@ -974,70 +868,95 @@ button.pill.active .count{opacity:.78}
           </div>
         </section>
 
+        <!-- EL ESCRITORIO: la misma mesa del diseño interactivo, con un acceso a cada cosa -->
+        <div class="mesa">
+          <picture>
+            <source media="(max-width:760px)" srcset="img/est/escritorio-m.webp" width="1100" height="809">
+            <img src="img/est/escritorio.webp" srcset="img/est/escritorio-s.webp 1400w, img/est/escritorio.webp 2720w" sizes="(max-width:1480px) 96vw, 1396px" width="2720" height="1339" fetchpriority="high" decoding="async" data-i18n-attr="alt:mesa.alt" alt="Un escritorio ante Barcelona, con cada proyecto funcionando en su aparato">
+          </picture>
+          <nav class="rotulos" data-i18n-attr="aria-label:mesa.map" aria-label="Qué hay en el escritorio">
+            <a href="#vekral" style="--x:24.6%;--tono:#ffc25e">Vekral</a>
+            <a href="#promptnow" style="--x:42%;--tono:#b48cff">PromptNow</a>
+            <a href="#cvclick" style="--x:61.4%;--tono:#6fd8a6">CVclick</a>
+            <a href="#experiencia" style="--x:77%" data-i18n="nav.exp">Experiencia</a>
+            <a href="xp.html" style="--x:91.4%" data-track="static-xp" data-i18n="foot.xp">Encender el PC antiguo</a>
+          </nav>
+        </div>
+        <div class="vivo" id="vivo">
+          <div class="vivo-tiempo" id="vivo-tiempo" hidden><span id="v-tit">Barcelona, en directo</span><p><b id="v-grados"></b><span id="v-cielo"></span></p></div>
+          <div class="vivo-vuelo" id="vivo-vuelo" hidden>
+            <svg class="radar" viewBox="-30 -30 60 60" aria-hidden="true"><circle r="28.500"/><circle r="19"/><circle r="9.500"/><path d="M-28.500 0H28.500M0-28.500V28.500"/><g class="barrido"><path d="M0 0V-28.500A28.500 28.500 0 0 1 20.150-20.150Z"/></g><g id="v-puntos"></g></svg>
+            <p><b id="v-nombre"></b><span id="v-ruta"></span></p>
+          </div>
+          <a class="glass-btn a-interactivo" href="index.html"><span data-i18n="mesa.go">Recórrelo en 3D</span></a>
+        </div>
+
 
         <!-- 01 FEATURED -->
         <section class="section" id="proyectos">
           <div class="sec-head">
             <h2 class="sec-title" data-i18n="sec.featured">Productos en producción</h2>
             <svg class="sec-rule" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13 H120 L134 1 H400" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
-            <span class="sec-meta" data-i18n="sec.featured.meta">01</span>
           </div>
 
-          <div class="grid-3">
-            <article class="proj surface reveal" data-project="vekral" tabindex="0" role="button">
-              <div class="preview shot"><img src="img/xp-vekral.webp" alt="Panel del entrenador y app móvil de Vekral" data-i18n-attr="alt:img.vekral" width="1040" height="650" loading="lazy" decoding="async"></div>
-              <div class="proj-body">
-                <div>
-                  <div class="proj-top"><h3>Vekral</h3><span class="pill price-tag" data-i18n="price.vekral">Por invitación</span></div>
-                  <p data-pline="vekral">El entrenador escribe la rutina y la dieta en el ordenador; su cliente las sigue en el móvil, serie a serie, incluso sin cobertura.</p>
+          <div class="prods">
+            <article class="prod" id="vekral" data-producto="vekral">
+              <div class="prod-visor">
+                <div class="prod-img surface">
+                  <picture><source media="(max-width:640px)" srcset="img/est/vekral-0-m.webp"><img src="img/est/vekral-0.webp" width="1800" height="1200" loading="lazy" alt="Vekral: En la mesa"></picture>
+                  <picture hidden><source media="(max-width:640px)" data-srcset="img/est/vekral-1-m.webp"><img data-src="img/est/vekral-1.webp" width="1650" height="1100" loading="lazy" alt="Vekral: El cliente"></picture>
+                  <picture hidden><source media="(max-width:640px)" data-srcset="img/est/vekral-2-m.webp"><img data-src="img/est/vekral-2.webp" width="1650" height="1100" loading="lazy" alt="Vekral: El entrenador"></picture>
                 </div>
-                <div class="proj-foot"><div class="proj-tags"><span class="pill">Next.js 16</span><span class="pill">Supabase</span><span class="pill">PWA</span></div><span class="inspect-hint" data-i18n="card.case">Detalles</span></div>
-                <div class="proj-cta"><a class="chrome-btn sm" href="https://vekral.app/pedir-acceso" target="_blank" rel="noopener" data-stop-modal data-track="cta-vekral"><span data-i18n="cta.vekral">Pedir acceso</span></a><a class="glass-btn sm" href="https://vekral.app/" target="_blank" rel="noopener" data-stop-modal data-track="live-vekral"><span data-i18n="card.landing">Ver la web ↗</span></a></div>
+                <div class="prod-vistas" role="group" data-i18n-attr="aria-label:v.label" aria-label="Pantallas"><button type="button" aria-pressed="true" data-i18n="v.vekral.0">En la mesa</button><button type="button" aria-pressed="false" data-i18n="v.vekral.1">El cliente</button><button type="button" aria-pressed="false" data-i18n="v.vekral.2">El entrenador</button></div>
+              </div>
+              <div class="prod-txt">
+                <p class="prod-cab"><span class="prod-cat" data-pcat="vekral">SaaS para entrenadores personales</span><span class="pill" data-i18n="price.vekral">Por invitación</span></p>
+                <h3>Vekral</h3>
+                <p class="prod-linea" data-pline="vekral">El entrenador escribe la rutina y la dieta en el ordenador; su cliente las sigue en el móvil, serie a serie, incluso sin cobertura.</p>
+                <p class="prod-prob" data-pprob="vekral">Muchos entrenadores personales llevan a sus clientes entre Excel, PDF y mensajes, con los datos de salud sin proteger.</p>
+                <div class="proj-tags"><span class="pill">Next.js 16</span><span class="pill">Supabase</span><span class="pill">PWA</span><span class="pill">RGPD</span></div>
+                <div class="prod-cta"><a class="chrome-btn" href="https://vekral.app/pedir-acceso" target="_blank" rel="noopener" data-track="cta-vekral"><span data-i18n="cta.vekral">Pedir acceso</span></a><a class="glass-btn" href="https://vekral.app/" target="_blank" rel="noopener" data-track="live-vekral"><span data-i18n="modal.landing">Ver la web</span></a><button type="button" class="enlace" data-project="vekral" data-i18n="card.case">Cómo está hecho</button></div>
               </div>
             </article>
-
-            <article class="proj surface reveal" data-project="promptnow" tabindex="0" role="button">
-              <div class="preview demo">
-                <div class="mini">
-                  <div class="mini-bar"><span class="mini-dots"><i></i><i></i><i></i></span><span class="mini-url">promptnow.app</span><span class="mini-badge">MCP</span></div>
-                  <div class="mini-body">
-                    <div class="mini-side"><span class="on">Prompts</span><span data-i18n="mini.pn.guias">Guías</span><span>MCP</span></div>
-                    <div class="mini-main">
-                      <div class="mini-title" data-i18n="mini.pn.title">246 prompts</div>
-                      <div class="mini-row hi"><i></i><span data-i18n="mini.pn.r1">Vídeo con IA · 99</span></div>
-                      <div class="mini-row"><i></i><span data-i18n="mini.pn.r2">Negocio · 34</span></div>
-                      <div class="mini-row dim"><i></i><span data-i18n="mini.pn.r3">Servidor MCP público</span></div>
-                    </div>
-                  </div>
+            <article class="prod" id="promptnow" data-producto="promptnow">
+              <div class="prod-visor">
+                <div class="prod-img surface">
+                  <picture><source media="(max-width:640px)" srcset="img/est/promptnow-0-m.webp"><img src="img/est/promptnow-0.webp" width="1596" height="1064" loading="lazy" alt="PromptNow: En la mesa"></picture>
+                  <picture hidden><source media="(max-width:640px)" data-srcset="img/est/promptnow-1-m.webp"><img data-src="img/est/promptnow-1.webp" width="1056" height="704" loading="lazy" alt="PromptNow: Preguntas"></picture>
+                  <picture hidden><source media="(max-width:640px)" data-srcset="img/est/promptnow-2-m.webp"><img data-src="img/est/promptnow-2.webp" width="1440" height="960" loading="lazy" alt="PromptNow: 246 prompts"></picture>
                 </div>
+                <div class="prod-vistas" role="group" data-i18n-attr="aria-label:v.label" aria-label="Pantallas"><button type="button" aria-pressed="true" data-i18n="v.promptnow.0">En la mesa</button><button type="button" aria-pressed="false" data-i18n="v.promptnow.1">Preguntas</button><button type="button" aria-pressed="false" data-i18n="v.promptnow.2">246 prompts</button></div>
               </div>
-              <div class="proj-body">
-                <div>
-                  <div class="proj-top"><h3>PromptNow</h3><span class="pill price-tag" data-i18n="price.promptnow">Gratis</span></div>
-                  <p data-pline="promptnow">Respondes unas preguntas y te llevas un prompt hecho para ChatGPT, Claude o Gemini. 246 prompts, 6 idiomas y servidor MCP público.</p>
-                </div>
-                <div class="proj-foot"><div class="proj-tags"><span class="pill">Next.js 16</span><span class="pill">MCP</span><span class="pill">Firebase</span></div><span class="inspect-hint" data-i18n="card.case">Detalles</span></div>
-                <div class="proj-cta"><a class="chrome-btn sm" href="https://promptnow.app/" target="_blank" rel="noopener" data-stop-modal data-track="live-promptnow"><span data-i18n="cta.promptnow">Probar gratis</span></a></div>
+              <div class="prod-txt">
+                <p class="prod-cab"><span class="prod-cat" data-pcat="promptnow">Prompts a medida para IA</span><span class="pill" data-i18n="price.promptnow">Gratis</span></p>
+                <h3>PromptNow</h3>
+                <p class="prod-linea" data-pline="promptnow">Respondes unas preguntas y te llevas un prompt hecho para ChatGPT, Claude o Gemini. 246 prompts, 6 idiomas y servidor MCP público.</p>
+                <p class="prod-prob" data-pprob="promptnow">Para que la IA te prepare un buen menú, un viaje o un vídeo hay que darle los detalles justos, y casi nadie acierta a la primera.</p>
+                <div class="proj-tags"><span class="pill">Next.js 16</span><span class="pill">Firebase</span><span class="pill">MCP</span><span class="pill">next-intl</span></div>
+                <div class="prod-cta"><a class="chrome-btn" href="https://promptnow.app/" target="_blank" rel="noopener" data-track="live-promptnow"><span data-i18n="cta.promptnow">Probar gratis</span></a><button type="button" class="enlace" data-project="promptnow" data-i18n="card.case">Cómo está hecho</button></div>
               </div>
             </article>
-
-            <article class="proj surface reveal" data-project="cvclick" tabindex="0" role="button">
-              <div class="preview center demo">
-                <div class="cv-stack">
-                  <div class="cv-back"><span class="cv-name">CVclick</span><div class="ln w60"></div><div class="ln w90"></div><div class="ln w75"></div><div class="ln w50"></div></div>
-                  <div class="cv-front"><span class="cv-match" data-i18n="mini.cv.match">ATS · 14 diseños</span><div class="ln w80"></div><div class="ln w60"></div><div class="ln w90"></div><div class="cv-btn">PDF / DOCX</div></div>
+            <article class="prod" id="cvclick" data-producto="cvclick">
+              <div class="prod-visor">
+                <div class="prod-img surface">
+                  <picture><source media="(max-width:640px)" srcset="img/est/cvclick-0-m.webp"><img src="img/est/cvclick-0.webp" width="1748" height="1165" loading="lazy" alt="CVclick: En la mesa"></picture>
+                  <picture hidden><source media="(max-width:640px)" data-srcset="img/est/cvclick-1-m.webp"><img data-src="img/est/cvclick-1.webp" width="1200" height="800" loading="lazy" alt="CVclick: Web"></picture>
+                  <picture hidden><source media="(max-width:640px)" data-srcset="img/est/cvclick-2-m.webp"><img data-src="img/est/cvclick-2.webp" width="1650" height="1100" loading="lazy" alt="CVclick: 14 diseños"></picture>
                 </div>
+                <div class="prod-vistas" role="group" data-i18n-attr="aria-label:v.label" aria-label="Pantallas"><button type="button" aria-pressed="true" data-i18n="v.cvclick.0">En la mesa</button><button type="button" aria-pressed="false" data-i18n="v.cvclick.1">Web</button><button type="button" aria-pressed="false" data-i18n="v.cvclick.2">14 diseños</button></div>
               </div>
-              <div class="proj-body">
-                <div>
-                  <div class="proj-top"><h3>CVclick</h3><span class="pill price-tag" data-i18n="price.cvclick">0 € · sin tarjeta</span></div>
-                  <p data-pline="cvclick">Haz tu CV gratis y descárgalo en PDF o Word, sin pagar al final. 14 diseños y 22 idiomas.</p>
-                </div>
-                <div class="proj-foot"><div class="proj-tags"><span class="pill">ATS</span><span class="pill">PDF / DOCX</span><span class="pill" data-i18n="mini.cv.langs">22 idiomas</span></div><span class="inspect-hint" data-i18n="card.case">Detalles</span></div>
-                <div class="proj-cta"><a class="chrome-btn sm" href="https://cvclick.app/" target="_blank" rel="noopener" data-stop-modal data-track="live-cvclick"><span data-i18n="cta.cvclick">Crear mi CV gratis</span></a></div>
+              <div class="prod-txt">
+                <p class="prod-cab"><span class="prod-cat" data-pcat="cvclick">Creador de currículums</span><span class="pill" data-i18n="price.cvclick">0 €, sin tarjeta</span></p>
+                <h3>CVclick</h3>
+                <p class="prod-linea" data-pline="cvclick">Haz tu CV gratis y descárgalo en PDF o Word, sin pagar al final. 14 diseños y 22 idiomas.</p>
+                <p class="prod-prob" data-pprob="cvclick">Muchos creadores de CV «gratis» cobran justo al descargar el PDF, y bastantes diseños no los leen bien los filtros ATS de las empresas.</p>
+                <div class="proj-tags"><span class="pill">Next.js</span><span class="pill">Cloudflare</span><span class="pill">PDF</span><span class="pill">DOCX</span><span class="pill">ATS</span></div>
+                <div class="prod-cta"><a class="chrome-btn" href="https://cvclick.app/" target="_blank" rel="noopener" data-track="live-cvclick"><span data-i18n="cta.cvclick">Crear mi CV gratis</span></a><button type="button" class="enlace" data-project="cvclick" data-i18n="card.case">Cómo está hecho</button></div>
               </div>
             </article>
           </div>
+
+          <h3 class="lanes-tit" data-i18n="lane.label">¿Qué buscas?</h3>
           <nav class="lanes" data-i18n-attr="aria-label:lane.label" aria-label="¿Qué buscas?">
             <a class="lane surface" href="#experiencia" data-track="lane-job"><b data-i18n="lane.job.t">¿Buscas a alguien para tu equipo?</b><span data-i18n="lane.job.d">Tres años en Comerzzia: app de inventario en Flutter, TPV en Angular y backend Java.</span></a>
             <a class="lane surface" href="#contacto" data-reason="proyecto" data-track="lane-work"><b data-i18n="lane.work.t">¿Necesitas una web o una app?</b><span data-i18n="lane.work.d">A medida y de principio a fin. Cuéntame qué necesitas y lo hablamos.</span></a>
@@ -1052,19 +971,27 @@ button.pill.active .count{opacity:.78}
           <div class="sec-head">
             <h2 class="sec-title" data-i18n="exp.title">Experiencia</h2>
             <svg class="sec-rule" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13 H120 L134 1 H400" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
-            <span class="sec-meta" data-i18n="sec.exp.meta">02</span>
           </div>
-          <article class="exp-card surface reveal solo">
-            <div class="exp-head">
-              <div><h3 data-i18n="exp.role">Software Developer</h3><div class="exp-company" data-i18n="exp.company">Comerzzia Nextt, Barcelona</div></div>
-              <span class="exp-dates" data-i18n="exp.dates">sep. 2023 – nov. 2026</span>
-            </div>
-            <p class="exp-note" data-i18n="exp.note">Empecé en prácticas (sep. 2023 – feb. 2024) con la app de inventario como proyecto final del DAM.</p>
-            <ul class="exp-list">
-              <li data-i18n="exp.b1">App móvil de inventario en Flutter (Android), hecha desde cero para empresas clientes: escaneo de códigos de barras y QR, sincronización sin conexión e integración con la API REST interna.</li><li data-i18n="exp.b2">TPV web en Angular/TypeScript en un equipo de 3 personas: sincronización sin conexión, catálogo y reglas de descuento, tickets y anulaciones, cierres de caja, formas de pago, encuestas y envíos de email programados.</li><li data-i18n="exp.b4">Lógica de negocio e integraciones REST en Java/Grails, consultas SQL/MySQL y migraciones con Liquibase, con tests unitarios y de integración. También resolví incidencias de producción hablando directamente con los clientes.</li>
-            </ul>
-            <div class="exp-stack" data-i18n="exp.stack">Flutter · Dart · Angular · TypeScript · Nx · Java · Grails · MySQL · Liquibase · Jenkins · GitLab CI</div>
-          </article>
+          <div class="exp">
+            <img src="img/est/experiencia.webp" width="1612" height="1135" loading="lazy" decoding="async" data-i18n-attr="alt:exp.alt" alt="El lector de códigos, el TPV y la impresora de tiques, en el escritorio">
+            <article class="tique">
+              <header>
+                <h3 data-i18n="exp.role">Software Developer</h3>
+                <p data-i18n="exp.company">Comerzzia Nextt, Barcelona</p>
+                <p data-i18n="exp.dates">sep. 2023 – nov. 2026</p>
+              </header>
+              <ol>
+                <li><b data-i18n="exp.t1">App de inventario</b><p data-i18n="exp.b1">App móvil de inventario en Flutter (Android), hecha desde cero para empresas clientes: escaneo de códigos de barras y QR, sincronización sin conexión e integración con la API REST interna.</p></li>
+                <li><b data-i18n="exp.t2">TPV web</b><p data-i18n="exp.b2">TPV web en Angular/TypeScript en un equipo de 3 personas: sincronización sin conexión, catálogo y reglas de descuento, tickets y anulaciones, cierres de caja, formas de pago, encuestas y envíos de email programados.</p></li>
+                <li><b data-i18n="exp.t4">Backend e integraciones</b><p data-i18n="exp.b4">Lógica de negocio e integraciones REST en Java/Grails, consultas SQL/MySQL y migraciones con Liquibase, con tests unitarios y de integración. También resolví incidencias de producción hablando directamente con los clientes.</p></li>
+              </ol>
+              <p class="tique-pie" data-stack-exp>Flutter, Dart, Angular, TypeScript, Nx, Java, Grails, MySQL, Liquibase, Jenkins y GitLab CI</p>
+              <p class="tique-nota" data-i18n="exp.note">Empecé en prácticas (sep. 2023 – feb. 2024) con la app de inventario como proyecto final del DAM.</p>
+              <p class="tique-total"><span data-i18n="exp.total">Total</span><span data-i18n="exp.years">3 años</span></p>
+              <div class="barras" aria-hidden="true"></div>
+              <p class="tique-gracias" data-i18n="exp.thanks">Gracias por su visita</p>
+            </article>
+          </div>
         </section>
 
         <div class="anamorphic" aria-hidden="true"></div>
@@ -1074,16 +1001,17 @@ button.pill.active .count{opacity:.78}
           <div class="sec-head">
             <h2 class="sec-title" data-i18n="sec.others">Otros proyectos</h2>
             <svg class="sec-rule" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13 H120 L134 1 H400" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
-            <span class="sec-meta" data-i18n="sec.others.meta">03</span>
           </div>
+          <ul class="otros" id="otros-img">
+            <li><button type="button" class="otro surface" data-project="mindai"><img src="img/est/mindai.webp" width="1200" height="750" loading="lazy" decoding="async" alt=""><span class="otro-txt"><b>MindAI</b><span>Diario emocional cifrado: lo que escribes no sale del móvil. Sin cuentas, sin nube y sin rastreo.</span><small>En desarrollo</small></span></button></li>
+            <li><button type="button" class="otro surface" data-project="webs"><img src="img/est/webs.webp" width="1100" height="688" loading="lazy" decoding="async" alt=""><span class="otro-txt"><b>Webs para negocios locales</b><span>Webs para negocios de la zona: FastWash Maresme y TapiClean, más una demo para el restaurante Ca l'Andreu.</span><small>Webs</small></span></button></li>
+            <li><button type="button" class="otro surface" data-project="inventario"><img src="img/est/inventario.webp" width="796" height="498" loading="lazy" decoding="async" alt=""><span class="otro-txt"><b>App de inventario</b><span>App de gestión de inventario que desarrollé en la empresa en la que trabajaba.</span><small>Experiencia</small></span></button></li>
+          </ul>
           <ul class="plist" id="plist">
-            <li><button type="button" class="prow surface" data-project="puntual"><span class="prow-name">Puntual</span><span class="prow-line">Reservas online y panel de sala en tiempo real para restaurantes, con lista de espera y avisos.</span><span class="prow-status">En desarrollo</span><span class="prow-arrow" aria-hidden="true">→</span></button></li>
-            <li><button type="button" class="prow surface" data-project="parkingking"><span class="prow-name">ParkingKing</span><span class="prow-line">Plazas de parking entre particulares: buscas en el mapa, hablas por chat y pagas en la app. Empieza por Barcelona.</span><span class="prow-status">En desarrollo</span><span class="prow-arrow" aria-hidden="true">→</span></button></li>
-            <li><button type="button" class="prow surface" data-project="extraelocal"><span class="prow-name">ExtraeLocal</span><span class="prow-line">Convierte facturas y albaranes en datos estructurados (JSON) sin que el documento salga del ordenador.</span><span class="prow-status">IA local</span><span class="prow-arrow" aria-hidden="true">→</span></button></li>
-            <li><button type="button" class="prow surface" data-project="mindai"><span class="prow-name">MindAI</span><span class="prow-line">Diario emocional cifrado: lo que escribes no sale del móvil. Sin cuentas, sin nube y sin rastreo.</span><span class="prow-status">En desarrollo</span><span class="prow-arrow" aria-hidden="true">→</span></button></li>
-            <li><button type="button" class="prow surface" data-project="prospector"><span class="prow-name">Prospector B2B</span><span class="prow-line">Encuentra empresas en fuentes públicas y prepara propuestas con evidencias, siempre con revisión humana.</span><span class="prow-status">Servidor propio</span><span class="prow-arrow" aria-hidden="true">→</span></button></li>
-            <li><button type="button" class="prow surface" data-project="webs"><span class="prow-name">Webs para negocios locales</span><span class="prow-line">Webs para negocios de la zona: FastWash Maresme y TapiClean, más una demo para el restaurante Ca l'Andreu.</span><span class="prow-status">Webs</span><span class="prow-arrow" aria-hidden="true">→</span></button></li>
-            <li><button type="button" class="prow surface" data-project="inventario"><span class="prow-name">App de inventario</span><span class="prow-line">App de gestión de inventario que desarrollé en la empresa en la que trabajaba.</span><span class="prow-status">Experiencia</span><span class="prow-arrow" aria-hidden="true">→</span></button></li>
+            <li><button type="button" class="prow surface" data-project="puntual"><span class="prow-name">Puntual</span><span class="prow-line">Reservas online y panel de sala en tiempo real para restaurantes, con lista de espera y avisos.</span><span class="prow-status">En desarrollo</span></button></li>
+            <li><button type="button" class="prow surface" data-project="parkingking"><span class="prow-name">ParkingKing</span><span class="prow-line">Plazas de parking entre particulares: buscas en el mapa, hablas por chat y pagas en la app. Empieza por Barcelona.</span><span class="prow-status">En desarrollo</span></button></li>
+            <li><button type="button" class="prow surface" data-project="extraelocal"><span class="prow-name">ExtraeLocal</span><span class="prow-line">Convierte facturas y albaranes en datos estructurados (JSON) sin que el documento salga del ordenador.</span><span class="prow-status">IA local</span></button></li>
+            <li><button type="button" class="prow surface" data-project="prospector"><span class="prow-name">Prospector B2B</span><span class="prow-line">Encuentra empresas en fuentes públicas y prepara propuestas con evidencias, siempre con revisión humana.</span><span class="prow-status">Servidor propio</span></button></li>
           </ul>
         </section>
 
@@ -1094,22 +1022,22 @@ button.pill.active .count{opacity:.78}
           <div class="sec-head">
             <h2 class="sec-title" data-i18n="sec.about">Sobre mí</h2>
             <svg class="sec-rule" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13 H120 L134 1 H400" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
-            <span class="sec-meta" data-i18n="sec.about.meta">04</span>
           </div>
           <div class="about">
-            <div class="about-text surface reveal">
+            <img src="img/est/barcelona.webp" width="1500" height="1250" loading="lazy" decoding="async" data-i18n-attr="alt:about.alt" alt="Los tres productos en neón junto a la ventana, con la Sagrada Família al fondo">
+            <div class="about-text">
               <p data-i18n="about.p1">Soy Pau, desarrollador full-stack en Barcelona. Me gusta llevar un producto entero: diseño, código, base de datos, pagos, despliegue y textos legales.</p>
               <p data-i18n="about.p2">Uso la IA donde aporta algo que se puede comprobar, y cuido dos cosas por encima del resto: no inventar información y proteger los datos personales.</p>
               <div class="stack-title" data-i18n="about.stack">Con qué trabajo</div>
               <div class="chips" id="stack-chips"><span class="pill">TypeScript</span><span class="pill">Next.js</span><span class="pill">React</span><span class="pill">Supabase</span><span class="pill">PostgreSQL</span><span class="pill">Python</span><span class="pill">Claude API</span><span class="pill">Cloudflare</span><span class="pill">Firebase</span><span class="pill">Expo</span><span class="pill">Flutter</span><span class="pill">Playwright</span></div>
               <a class="glass-btn sm cfg-cv" href="#" target="_blank" rel="noopener" data-track="cv-download" hidden><span data-i18n="about.cv">Descargar CV</span><span aria-hidden="true">↓</span></a>
-            </div>
-            <dl class="about-facts surface reveal">
+            <dl class="about-facts">
               <div><dt data-i18n="about.f1.k">Ubicación</dt><dd data-i18n="about.f1.v">Barcelona (UTC+1)</dd></div>
               <div><dt data-i18n="about.f2.k">Especialidad</dt><dd data-i18n="about.f2.v">SaaS con Next.js, Supabase e IA</dd></div>
-              <div><dt data-i18n="about.f3.k">En producción</dt><dd data-i18n="about.f3.v">Vekral · PromptNow · CVclick</dd></div>
+              <div><dt data-i18n="about.f3.k">En producción</dt><dd data-i18n="about.f3.v">Vekral, PromptNow y CVclick</dd></div>
               <div><dt data-i18n="about.f4.k">Antes</dt><dd data-i18n="about.f4.v">Software para tiendas en Comerzzia Nextt</dd></div>
             </dl>
+            </div>
           </div>
         </section>
 
@@ -1120,10 +1048,12 @@ button.pill.active .count{opacity:.78}
           <div class="sec-head">
             <h2 class="sec-title" data-i18n="sec.contact">Hablemos</h2>
             <svg class="sec-rule" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13 H120 L134 1 H400" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
-            <span class="sec-meta" data-i18n="sec.contact.meta">05</span>
           </div>
-          <div class="contact-card surface reveal">
-            <p class="contact-lead" data-i18n="contact.lead">¿Tienes un proyecto o un puesto en mente? Escríbeme y lo hablamos.</p>
+          <div class="contacto">
+            <div class="contacto-txt">
+              <p class="contact-lead" data-i18n="contact.lead">¿Tienes un proyecto o un puesto en mente? Escríbeme y lo hablamos.</p>
+              <p class="contact-loc"><span class="live"></span><span data-i18n="contact.loc">Barcelona, en remoto o presencial</span></p>
+            </div>
             <form class="contact-form" id="contact-form" novalidate>
               <div class="cf-row">
                 <label><span data-i18n="form.name">Nombre</span><input name="name" type="text" autocomplete="name" required maxlength="120"></label>
@@ -1138,13 +1068,12 @@ button.pill.active .count{opacity:.78}
               <label><span data-i18n="form.message">Mensaje</span><textarea name="message" rows="5" required maxlength="5000"></textarea></label>
               <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="cf-hp" aria-hidden="true">
               <div class="contact-actions">
-                <button class="chrome-btn" type="submit" id="cf-submit"><span data-i18n="form.send">Enviar mensaje</span><span aria-hidden="true">→</span></button>
+                <button class="chrome-btn" type="submit" id="cf-submit"><span data-i18n="form.send">Enviar mensaje</span></button>
                 <a class="glass-btn cfg-linkedin" href="#" target="_blank" rel="noopener" data-track="contact-linkedin" hidden><span data-i18n="contact.linkedin">LinkedIn</span><span aria-hidden="true">↗</span></a>
                 <a class="glass-btn cfg-cv" href="#" target="_blank" rel="noopener" data-track="cv-download" hidden><span data-i18n="about.cv">Descargar CV</span><span aria-hidden="true">↓</span></a>
               </div>
               <p class="cf-status" id="cf-status" role="status" aria-live="polite"></p>
             </form>
-            <p class="contact-loc"><span class="live"></span><span data-i18n="contact.loc">Barcelona · remoto o presencial</span></p>
           </div>
         </section>
       </main>
@@ -1157,6 +1086,7 @@ button.pill.active .count{opacity:.78}
           <a class="glass-btn sm a-interactivo" href="index.html"><span data-i18n="foot.inter">Diseño interactivo</span></a>
           <a class="icon-round" href="#top" data-i18n-attr="title:foot.top;aria-label:foot.top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg></a>
         </div>
+        <p class="foot-datos" id="creditos"></p>
       </footer>
     </div>
   </div>
@@ -1174,13 +1104,14 @@ button.pill.active .count{opacity:.78}
       </div>
     </div>
     <div class="modal-body">
+      <img class="modal-img" id="modal-img" alt="" hidden>
       <h3 class="modal-title" id="modal-title"></h3>
       <p class="modal-desc" id="modal-desc"></p>
             <div id="modal-sections"></div>
       <div class="proj-tags" id="modal-tags"></div>
     </div>
     <div class="modal-foot">
-      <span style="font:400 10.5px var(--font-mono);color:#73737e" data-i18n="modal.hint">← → Cambiar · ESC Cerrar</span>
+      <span class="modal-hint" data-i18n="modal.hint">Con las flechas cambias de proyecto y con Escape cierras</span>
       <div class="modal-actions">
         <button class="private-note" id="modal-private" type="button"></button>
         <a class="chrome-btn sm" id="modal-live" href="#" target="_blank" rel="noopener" style="display:none"><span id="modal-live-label"></span></a>
@@ -1193,6 +1124,7 @@ button.pill.active .count{opacity:.78}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="textos.js"></script>
+<script src="directo.js"></script>
 <script>
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1200,9 +1132,9 @@ button.pill.active .count{opacity:.78}
 
   /* Textos propios de este diseño; el resto sale de textos.js */
   var X = {
-    es: {"sec.exp.meta": "02", "sec.featured.meta": "01", "sec.others.meta": "03", "sec.about.meta": "04", "sec.contact.meta": "05", "modal.hint": "← → Cambiar · ESC Cerrar", "exp.company": "Comerzzia Nextt · Barcelona", "intro.avail": "Disponible · puesto o encargos", "price.cvclick": "0 € · sin tarjeta", "card.open": "Abrir ↗", "card.landing": "Ver la web ↗", "card.case": "Detalles", "contact.loc": "Barcelona · remoto o presencial", "foot.role": "Desarrollador full-stack · Barcelona", "modal.open": "Abrir app ↗", "modal.landing": "Ver la web ↗", "modal.demo": "Abrir demo ↗", "modal.private": "Código privado · pide una demo", "mini.cv.match": "ATS · 14 diseños", "mini.cv.langs": "22 idiomas", "mini.pn.r3": "Servidor MCP público", "mini.pn.title": "246 prompts", "mini.pn.guias": "Guías", "mini.pn.r1": "Vídeo con IA · 99", "mini.pn.r2": "Negocio · 34", "foot.inter": "Diseño interactivo", "about.f3.v": "Vekral · PromptNow · CVclick", "img.vekral": "Panel del entrenador y app móvil de Vekral"},
-    ca: {"sec.exp.meta": "02", "sec.featured.meta": "01", "sec.others.meta": "03", "sec.about.meta": "04", "sec.contact.meta": "05", "modal.hint": "← → Canvia · ESC Tanca", "exp.company": "Comerzzia Nextt · Barcelona", "intro.avail": "Disponible · feina o encàrrecs", "price.cvclick": "0 € · sense targeta", "card.open": "Obre ↗", "card.landing": "Visita el web ↗", "card.case": "Detalls", "contact.loc": "Barcelona · en remot o presencial", "foot.role": "Desenvolupador full-stack · Barcelona", "modal.open": "Obre l'app ↗", "modal.landing": "Visita el web ↗", "modal.demo": "Obre la demo ↗", "modal.private": "Codi privat · demana una demo", "mini.cv.match": "ATS · 14 dissenys", "mini.cv.langs": "22 idiomes", "mini.pn.r3": "Servidor MCP públic", "mini.pn.title": "246 prompts", "mini.pn.guias": "Guies", "mini.pn.r1": "Vídeo amb IA · 99", "mini.pn.r2": "Negoci · 34", "foot.inter": "Disseny interactiu", "about.f3.v": "Vekral · PromptNow · CVclick", "img.vekral": "Panell de l'entrenador i app mòbil de Vekral"},
-    en: {"sec.exp.meta": "02", "sec.featured.meta": "01", "sec.others.meta": "03", "sec.about.meta": "04", "sec.contact.meta": "05", "modal.hint": "← → Switch · ESC Close", "exp.company": "Comerzzia Nextt · Barcelona", "intro.avail": "Available · roles or freelance", "price.cvclick": "€0 · no card", "card.open": "Open ↗", "card.landing": "Visit the site ↗", "card.case": "Details", "contact.loc": "Barcelona · remote or on-site", "foot.role": "Full-stack developer · Barcelona", "modal.open": "Open app ↗", "modal.landing": "Visit the site ↗", "modal.demo": "Open demo ↗", "modal.private": "Private code · ask for a demo", "mini.cv.match": "ATS · 14 designs", "mini.cv.langs": "22 languages", "mini.pn.r3": "Public MCP server", "mini.pn.title": "246 prompts", "mini.pn.guias": "Guides", "mini.pn.r1": "AI video · 99", "mini.pn.r2": "Business · 34", "foot.inter": "Interactive design", "about.f3.v": "Vekral · PromptNow · CVclick", "img.vekral": "Vekral trainer dashboard and mobile app"}
+    es: {"card.case": "Cómo está hecho", "modal.hint": "Con las flechas cambias de proyecto y con Escape cierras", "foot.inter": "Diseño interactivo", "mesa.alt": "Un escritorio ante Barcelona, con cada proyecto funcionando en su aparato", "mesa.map": "Qué hay en el escritorio", "mesa.go": "Recórrelo en 3D", "v.label": "Pantallas", "v.vekral.0": "En la mesa", "v.vekral.1": "El cliente", "v.vekral.2": "El entrenador", "v.promptnow.0": "En la mesa", "v.promptnow.1": "Preguntas", "v.promptnow.2": "246 prompts", "v.cvclick.0": "En la mesa", "v.cvclick.1": "Web", "v.cvclick.2": "14 diseños", "exp.alt": "El lector de códigos, el TPV y la impresora de tiques, en el escritorio", "about.alt": "Los tres productos en neón junto a la ventana, con la Sagrada Família al fondo"},
+    ca: {"card.case": "Com està fet", "modal.hint": "Amb les fletxes canvies de projecte i amb Escape tanques", "foot.inter": "Disseny interactiu", "mesa.alt": "Un escriptori davant de Barcelona, amb cada projecte funcionant al seu aparell", "mesa.map": "Què hi ha a l'escriptori", "mesa.go": "Recorre'l en 3D", "v.label": "Pantalles", "v.vekral.0": "A la taula", "v.vekral.1": "El client", "v.vekral.2": "L'entrenador", "v.promptnow.0": "A la taula", "v.promptnow.1": "Preguntes", "v.promptnow.2": "246 prompts", "v.cvclick.0": "A la taula", "v.cvclick.1": "Web", "v.cvclick.2": "14 dissenys", "exp.alt": "El lector de codis, el TPV i la impressora de tiquets, a l'escriptori", "about.alt": "Els tres productes en neó al costat de la finestra, amb la Sagrada Família al fons"},
+    en: {"card.case": "How it’s built", "modal.hint": "Use the arrow keys to switch projects and Escape to close", "foot.inter": "Interactive design", "mesa.alt": "A desk overlooking Barcelona, with each project running on its own device", "mesa.map": "What’s on the desk", "mesa.go": "Explore it in 3D", "v.label": "Screens", "v.vekral.0": "On the desk", "v.vekral.1": "The client", "v.vekral.2": "The trainer", "v.promptnow.0": "On the desk", "v.promptnow.1": "Questions", "v.promptnow.2": "246 prompts", "v.cvclick.0": "On the desk", "v.cvclick.1": "Website", "v.cvclick.2": "14 designs", "exp.alt": "The barcode reader, the point of sale and the receipt printer on the desk", "about.alt": "The three products in neon by the window, with the Sagrada Família in the distance"}
   };
   var lang = 'es';
   function t(key) { var v = X[lang][key]; if (v == null) v = PF.STR[lang][key]; if (v == null) v = PF.STR.es[key]; return v == null ? key : v; }
@@ -1237,6 +1169,10 @@ button.pill.active .count{opacity:.78}
       el.getAttribute('data-i18n-attr').split(';').forEach(function (pair) { var kv = pair.split(':'); if (kv.length === 2) el.setAttribute(kv[0], t(kv[1])); });
     });
     $all('[data-pline]').forEach(function (el) { el.textContent = P(el.getAttribute('data-pline')).line; });
+    $all('[data-pcat]').forEach(function (el) { el.textContent = P(el.getAttribute('data-pcat')).category; });
+    $all('[data-pprob]').forEach(function (el) { el.textContent = P(el.getAttribute('data-pprob')).problem; });
+    $all('[data-stack-exp]').forEach(function (el) { var l = t('exp.stack').split(' · '), f = l.pop(); el.textContent = l.join(', ') + (/^i/i.test(f) && lang === 'es' ? ' e ' : { es: ' y ', ca: ' i ', en: ' and ' }[lang] || ' y ') + f; });
+    $all('[data-producto]').forEach(function (a) { var k = a.getAttribute('data-producto'); $all('.prod-img img', a).forEach(function (im, n) { im.alt = P(k).title + ': ' + t('v.' + k + '.' + n); }); });
     $all('[data-ptitle]').forEach(function (el) { el.textContent = P(el.getAttribute('data-ptitle')).title; });
     $all('.lang-switch button, [data-lang]').forEach(function (b) {
       var on = b.getAttribute('data-lang') === lang;
@@ -1271,21 +1207,32 @@ button.pill.active .count{opacity:.78}
   var toastEl = document.getElementById('toast'), toastTimer = 0;
   function showToast(m) { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200); }
 
-  /* Other projects: compact list */
+  /* Lo que tiene interfaz propia se enseña con imagen; el resto, en una lista */
+  var FOTO = { vekral: 'vekral-0', promptnow: 'promptnow-0', cvclick: 'cvclick-0', mindai: 'mindai', webs: 'webs', inventario: 'inventario' };
   var plist = document.getElementById('plist');
   var OTHER_KEYS = Object.keys(PROJECTS).filter(function (k) { return !PROJECTS[k].featured; });
   function renderList() {
-    plist.innerHTML = OTHER_KEYS.map(function (k) {
+    $all('.otro').forEach(function (b) { var d = P(b.getAttribute('data-project')), c = b.querySelector('.otro-txt').children; c[0].textContent = d.title; c[1].textContent = d.line; c[2].textContent = d.status; });
+    plist.innerHTML = OTHER_KEYS.filter(function (k) { return !FOTO[k]; }).map(function (k) {
       var d = P(k);
-      return '<li><button type="button" class="prow surface" data-project="' + k + '">' +
-        '<span class="prow-name">' + esc(d.title) + '</span>' +
-        '<span class="prow-line">' + esc(d.line) + '</span>' +
-        '<span class="prow-status">' + esc(d.status) + '</span>' +
-        '<span class="prow-arrow" aria-hidden="true">→</span></button></li>';
+      return '<li><button type="button" class="prow surface" data-project="' + k + '"><span class="prow-name">' + esc(d.title) + '</span><span class="prow-line">' + esc(d.line) + '</span><span class="prow-status">' + esc(d.status) + '</span></button></li>';
     }).join('');
-    $all('.prow', plist).forEach(function (b) { b.addEventListener('click', function () { openProject(b.getAttribute('data-project'), b); }); });
     if (window.__litRefresh) window.__litRefresh();
   }
+  document.addEventListener('click', function (e) { var b = e.target.closest('button[data-project]'); if (b) openProject(b.getAttribute('data-project'), b); });
+
+  /* Las pantallas de cada producto: se bajan al pedirlas */
+  $all('.prod').forEach(function (a) {
+    var fotos = $all('.prod-img picture', a), pest = $all('.prod-vistas button', a), va = 0;
+    function trae(n) { $all('[data-srcset],[data-src]', fotos[n]).forEach(function (e) { ['srcset', 'src'].forEach(function (x) { if (e.dataset[x]) { e[x] = e.dataset[x]; delete e.dataset[x]; } }); }); return fotos[n].querySelector('img'); }
+    function ve(n) {
+      va = n; pest.forEach(function (b, i) { b.setAttribute('aria-pressed', i === n ? 'true' : 'false'); }); var im = trae(n);
+      function listo() { if (va !== n) return; a.querySelector('.prod-img').classList.add('cambia'); fotos.forEach(function (f, i) { f.hidden = i !== n; }); }
+      if (im.complete && im.naturalWidth) listo(); else { im.loading = 'eager'; im.addEventListener('load', listo, { once: true }); }
+    }
+    pest.forEach(function (b, n) { b.addEventListener('click', function () { ve(n); track('view-' + a.id + '-' + n); }); ['pointerenter', 'focus'].forEach(function (ev) { b.addEventListener(ev, function () { trae(n).loading = 'eager'; }); }); });
+    a.querySelector('.prod-img').addEventListener('click', function () { ve((va + 1) % fotos.length); });
+  });
   var stackChips = document.getElementById('stack-chips');
   stackChips.innerHTML = STACK.map(function (s) { return '<span class="pill">' + esc(s) + '</span>'; }).join('');
 
@@ -1300,9 +1247,11 @@ button.pill.active .count{opacity:.78}
     if (!items || !items.length) return '';
     return '<div class="modal-list-title">' + esc(title) + '</div><ul class="modal-list">' + items.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul>';
   }
+  var mImg = document.getElementById('modal-img');
   function fillModal(key) {
     var p = PROJECTS[key], d = P(key), html = '';
-    mTitle.textContent = d.title; mCat.textContent = d.category + (d.category.toLowerCase().indexOf(d.status.toLowerCase()) > -1 ? '' : ' · ' + d.status); mYear.textContent = yearOf(key); mYear.hidden = mYear.previousElementSibling.hidden = yearOf(key) === d.category; mDesc.textContent = d.line;
+    mImg.hidden = !FOTO[key]; if (FOTO[key]) mImg.src = 'img/est/' + FOTO[key] + '.webp'; else mImg.removeAttribute('src'); mImg.parentNode.scrollTop = 0;
+    mTitle.textContent = d.title; mCat.textContent = d.category + (d.category.toLowerCase().indexOf(d.status.toLowerCase()) > -1 ? '' : ', ' + d.status.toLowerCase().replace(/^ia /, 'IA ').replace(/^ai /, 'AI ')); mYear.textContent = yearOf(key); mYear.hidden = mYear.previousElementSibling.hidden = yearOf(key) === d.category; mDesc.textContent = d.line;
     if (p.isCase) {
       html += '<div class="modal-list-title">' + esc(t('modal.problem')) + '</div><p class="modal-para">' + esc(d.problem) + '</p>';
       html += listHTML(t('modal.built'), d.built);
@@ -1332,10 +1281,6 @@ button.pill.active .count{opacity:.78}
     if (porHistorial !== true && history.state && history.state.ficha) history.back();
   }
   addEventListener('popstate', function () { closeProject(true); }); // el botón Atrás cierra la ficha en vez de salir de la web
-  $all('.proj[data-project]').forEach(function (el) {
-    el.addEventListener('click', function () { openProject(el.getAttribute('data-project'), el); });
-    el.addEventListener('keydown', function (e) { if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openProject(el.getAttribute('data-project'), el); } });
-  });
   $all('[data-project-link]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); openProject(a.getAttribute('data-project-link'), a); }); });
   $all('[data-stop-modal]').forEach(function (a) { a.addEventListener('click', function (e) { e.stopPropagation(); }); });
   document.getElementById('modal-prev').addEventListener('click', function () { stepProject(-1); });
@@ -1359,11 +1304,21 @@ button.pill.active .count{opacity:.78}
   var reasonSel = document.getElementById('cf-reason');
   $all('[data-reason]').forEach(function (a) { a.addEventListener('click', function () { if (reasonSel) reasonSel.value = a.getAttribute('data-reason'); }); });
 
-  /* Card previews replay their short demo every few seconds (off with reduced motion) */
-  var demos = $all('.preview.demo');
-  if (demos.length && !reduce) {
-    var runDemos = function () { demos.forEach(function (el) { el.classList.remove('run'); void el.offsetWidth; el.classList.add('run'); }); };
-    runDemos(); setInterval(runDemos, 7000);
+  /* Barcelona en directo: el tiempo que hace y el avión más cercano, los mismos datos que el diseño interactivo */
+  var V = window.Directo, rutaDe = {};
+  function pintaVivo() {
+    if (!V) return; document.getElementById('creditos').innerHTML = V.creditos(lang);
+    var D = V.datos, w = D.tiempo, pon = function (id, x) { document.getElementById(id).textContent = x; };
+    document.getElementById('vivo-tiempo').hidden = !w; pon('v-tit', t(D.simulado ? 'live.sim' : 'live.title')); if (w) { pon('v-grados', Math.round(w.grados) + '°'); pon('v-cielo', V.fraseCielo(lang)); }
+    var l = D.vuelos.map(function (a) { return { a: a, m: V.mira(a) }; }).filter(function (x) { return x.m.km < 60; }).sort(function (x, y) { return x.m.km - y.m.km; }), c = l[0];
+    document.getElementById('vivo-vuelo').hidden = !c; if (!c) return;
+    var r = rutaDe[c.a.id]; if (r === undefined) { rutaDe[c.a.id] = null; V.ruta(c.a, function (x) { rutaDe[c.a.id] = x; pintaVivo(); }); }
+    var q = V.fraseRuta(lang, r), pos = V.frasePos(lang, c.a, c.m); pon('v-nombre', V.nombre(c.a, r)); pon('v-ruta', (q ? q + ', ' + pos : pos.charAt(0).toUpperCase() + pos.slice(1)).replace(/([0-9]) (?=k?m([ ,/]|$))/g, '$1 '));
+    document.getElementById('v-puntos').innerHTML = l.slice(0, 24).map(function (x, i) { var g = x.m.az * Math.PI / 180, d = x.m.km / 60 * 28.5; return '<circle cx="' + (d * Math.sin(g)).toFixed(1) + '" cy="' + (-d * Math.cos(g)).toFixed(1) + '" r="' + (i ? 1.3 : 2.4) + '"' + (i ? '' : ' class="cerca"') + '/>'; }).join('');
+  }
+  if (V) {
+    V.alCambiar(pintaVivo); V.inicia(true); var vivo = document.getElementById('vivo');
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { V.atento(e[0].isIntersecting); vivo.classList.toggle('quieto', !e[0].isIntersecting); }).observe(vivo); else V.atento(true);
   }
 
   /* ---------------- Paso al diseño interactivo */
@@ -1376,7 +1331,7 @@ button.pill.active .count{opacity:.78}
   // si se vuelve con el botón «atrás», la página se restaura limpia
   window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
 
-  function applyLang() { applyStatic(); document.documentElement.classList.remove('traduce'); renderList(); if (!modal.hidden && activeKey) fillModal(activeKey); }
+  function applyLang() { applyStatic(); document.documentElement.classList.remove('traduce'); renderList(); pintaVivo(); if (!modal.hidden && activeKey) fillModal(activeKey); }
   $all('.lang-switch button').forEach(function (b) {
     b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); try { localStorage.setItem('lang', lang); if (new URLSearchParams(location.search).has('lang')) { var u = new URL(location.href); u.searchParams.set('lang', lang); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {} track('lang-' + lang + '-manual'); applyLang(); });
   });
