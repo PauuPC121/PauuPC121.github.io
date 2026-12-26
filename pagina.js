@@ -47,7 +47,7 @@
     }).join('');
     ataLista(); if (E) { E.idioma(lang); escribe(); }
     if (ficha.open) llenaFicha(abierta);
-    pintaVivo(); pintaFuera(); pintaMirador(); pintaQR();
+    pintaVivo(); pintaFuera(); pintaMirador(); pintaQR(); raiz.classList.remove('traduce');
     requestAnimationFrame(medir);
   }
   $$('[data-lang]').forEach(function (b) {

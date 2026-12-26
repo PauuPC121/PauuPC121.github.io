@@ -34,9 +34,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>/* a quien no lee en castellano no se le enseña el texto hasta tenerlo en su idioma; si algo falla, a los 5 s sale igual */
+(function(d,l){try{l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')}catch(e){}l=String(l||(navigator.languages||[])[0]||navigator.language||'es');if(!/^(es|gl|eu|ast|an)\b/i.test(l)){d.classList.add('traduce');setTimeout(function(){d.classList.remove('traduce')},5000)}})(document.documentElement)</script>
 <script>document.documentElement.classList.add('js');</script>
 
 <style>
+.traduce :is([data-i18n],[data-pline],[data-pcat],[data-ptags]){visibility:hidden!important}
 /* ============================================================================
    CYBER-COUTURE DARK LUXURY — OBSIDIAN, LIQUID CHROME & OPTICAL DISPERSION
    ========================================================================== */
@@ -1373,7 +1376,7 @@ button.pill.active .count{opacity:.78}
   // si se vuelve con el botón «atrás», la página se restaura limpia
   window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
 
-  function applyLang() { applyStatic(); renderList(); if (!modal.hidden && activeKey) fillModal(activeKey); }
+  function applyLang() { applyStatic(); document.documentElement.classList.remove('traduce'); renderList(); if (!modal.hidden && activeKey) fillModal(activeKey); }
   $all('.lang-switch button').forEach(function (b) {
     b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); try { localStorage.setItem('lang', lang); if (new URLSearchParams(location.search).has('lang')) { var u = new URL(location.href); u.searchParams.set('lang', lang); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {} track('lang-' + lang + '-manual'); applyLang(); });
   });

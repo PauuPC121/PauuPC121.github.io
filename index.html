@@ -37,9 +37,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>/* a quien no lee en castellano no se le enseña el texto hasta tenerlo en su idioma; si algo falla, a los 5 s sale igual */
+(function(d,l){try{l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')}catch(e){}l=String(l||(navigator.languages||[])[0]||navigator.language||'es');if(!/^(es|gl|eu|ast|an)\b/i.test(l)){d.classList.add('traduce');setTimeout(function(){d.classList.remove('traduce')},5000)}})(document.documentElement)</script>
 <script>document.documentElement.classList.add('js');try{if(location.hash!=='#ventana'&&localStorage.getItem('pv')==='estatico'&&!sessionStorage.getItem('pv-chosen'))location.replace('estatica.html'+location.search);if(sessionStorage.getItem('desde-xp')){var d=document.documentElement;d.classList.add('encendida');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('sale','viaje');d.style.setProperty('--pagina','url(img/xp-fondo.webp)')}}}catch(e){}
 (function(){var l=document.createElement('link');l.rel='preload';l.as='image';l.href='img/escritorio'+(document.documentElement.classList.contains('encendida')?'':'-apagado')+(innerWidth/innerHeight<.75?'-m':'')+'.webp';document.head.appendChild(l)})()</script>
 <style>
+.traduce :is([data-i18n],[data-pline],[data-pcat],[data-ptags]){visibility:hidden!important}
 :root{
   --noche:#07080d; --noche-2:#0d0f17; --humo:rgb(9 10 16 / .72);
   --luz:#f5f4f2; --luz-2:#c6c6d0; --luz-3:#9a9aa8;
@@ -433,7 +436,7 @@ body:has(#vpick[open]) :is(.cab,.mapa,main,.pie){opacity:0}
   .fija,#inicio .fija,.prod .fija,#sobre-mi .fija,#otros .fija{position:relative;height:auto;min-height:var(--alto);padding-top:4.6rem;padding-bottom:2.2rem}
   h2,.nombre,#otros h2,#buscas h2{font-size:2.5rem}h1{font-size:2.3rem}.prod .con{display:none}.prod .linea{font-size:1.02rem;margin-top:.4rem}.precio{margin-top:.8rem}#inicio .fija{padding-left:var(--lado)}
   #inicio .fija::before{background:linear-gradient(90deg,rgb(6 7 12 / .80),rgb(6 7 12 / .45) 56%,transparent 84%)}#buscas .fija::before{background:linear-gradient(0deg,rgb(6 7 12 / .95) 34%,rgb(6 7 12 / .78) 66%,transparent)}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.fija>*,.flota{transform:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.fija>*,.flota{transform:translateY(0)}} /* nunca «none»: sin transformación, el sombreado de la sección tapa el texto */
 h1,h2,h3,b,strong,.precio,.ticket .total,.pie .retro p,.nombre{font-variant-numeric:lining-nums}
 @media (prefers-reduced-transparency:reduce){.ficha{background:#0d0f17}}
 /* ---------- teléfono de pie: arriba el titular, en medio la ventana libre y abajo los botones; en lo demás, el aparato ocupa el hueco que deja el texto (lo mide medir()) */
@@ -465,7 +468,7 @@ h1,h2,h3,b,strong,.precio,.ticket .total,.pie .retro p,.nombre{font-variant-nume
 }
 /* ---------- con el dedo */
 .gira .fila,.gira .fila span{transition:none} /* al girar, la lista cambia de forma de golpe: si no, el sitio se calcula con el alto viejo */
-#contacto:focus-within .flota{opacity:1;transform:none}#contacto:focus-within::before{opacity:1} /* mientras se escribe, el formulario no se apaga */
+#contacto:focus-within .flota{opacity:1;transform:translateY(0)}#contacto:focus-within::before{opacity:1} /* mientras se escribe, el formulario no se apaga */
 .mirador.escribe :is(.mi-nota,.mi-epoca){display:none} /* con el teclado abierto no cabe todo */
 @media (pointer:coarse){
   .idiomas button,.fin .enl,.prod .enl,.mi-dice .enl{position:relative}

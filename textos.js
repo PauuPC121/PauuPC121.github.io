@@ -361,7 +361,7 @@ window.PF = (function () {
     for (var i = 0; i < prefs.length; i++) {
       var code = String(prefs[i] || "").toLowerCase().split("-")[0];
       if (LANGS.indexOf(code) > -1) return code;
-      if (code === "gl" || code === "eu") return "es";
+      if (code === "gl" || code === "eu" || code === "ast" || code === "an") return "es";
       if (code === "oc") return "ca";
     }
     return "en";
