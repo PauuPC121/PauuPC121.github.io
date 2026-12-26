@@ -57,9 +57,9 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
     t.userData = { ancho: im.width, alto: im.height }; t.onUpdate = () => { im.close(); t.onUpdate = null; }; return t; // ya está en la gráfica: se suelta la copia
   };
   const fra = new FontFace('Fraunces MindAI', `url(${fraunces})`); document.fonts.add(fra); fra.load().catch(() => 0); // la letra de los títulos de MindAI
-  const foto = (s) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = s; });
+  const foto = (s) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = s; }); let nImg = 0; const luego = [], tarde = (s, ya) => { const i = new Image(), va = () => { i.onload = () => { nImg++; i.alCargar?.(); }; i.src = s; }; if (ya) va(); else luego.push(va); return i; };
 
-  const [mallaB, ciudad, ...imgs] = await Promise.all([baja(mallaEn + 'malla.gz').then(abreMalla), creaCiudad({ R, baja, carpeta: ciudadEn, calidad }), ...[v0, v1, v2, pn1, cv, rf, ri, wb, cvs, cve, pn2, pn3, pn4, pn5].map(foto)]);
+  const [mallaB, ciudad, ...imgs] = await Promise.all([baja(mallaEn + 'malla.gz').then(abreMalla), creaCiudad({ R, baja, carpeta: ciudadEn, calidad }), ...[v0, v1, v2, pn1, cv, rf, ri, wb, cvs, cve, pn2, pn3, pn4, pn5].map((s) => tarde(s, [v0, pn1, cv, rf, ri].includes(s)))]);
   const I = { vekral_0: imgs[0], vekral_1: imgs[1], vekral_2: imgs[2], pn_inicio: imgs[3], pn_categorias: imgs[10], pn_pregunta: imgs[11], pn_respuesta: imgs[12], pn_repaso: imgs[13], cvclick: imgs[4], webs: imgs[7] };
   const { pos, ind, lo, hi } = mallaB, geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3, true)); geo.setIndex(new THREE.BufferAttribute(ind, 1));
@@ -112,8 +112,8 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
     if (q.pide[c]) return q.pide[c]; enCurso++;
     const g = q.gen; return q.pide[c] = (async () => {
       const b = q.blobs[c] ||= await baja(`${carpeta}${q.n}_${c}.avif`), im = await createImageBitmap(b, crudo); await cede();
-      if (q.gen !== g) { im.close(); return; } R.initTexture(q.tex[c] = tex(im)); q.sucia = true;
-    })().catch((e) => { if (q.gen === g) delete q.pide[c]; q.mal = (q.mal || 0) + 1; console.warn(e.message); }).finally(() => { enCurso--; avisos.splice(0).forEach((f) => f()); });
+      if (q.gen !== g) { im.close(); return; } const t = tex(im); if (c === 'alfa') t.format = THREE.RedFormat; R.initTexture(q.tex[c] = t); q.sucia = true;
+    })().catch((e) => { if (q.gen === g) delete q.pide[c]; q.mal = (q.mal || 0) + 1; console.warn(e.message); }).finally(() => { enCurso--; turno = 0; avisos.splice(0).forEach((f) => f()); });
   }
   function libera(q) { for (const c in q.tex) q.tex[c].dispose(); q.tex = {}; q.pide = {}; q.gen++; } // se queda con la mezcla: ocupa la cuarta parte
   function suelta(q) { libera(q); q.mezcla?.dispose(); q.dist?.dispose(); q.mezcla = q.dist = q.k = null; q.sucia = true; q.hecha = false; }
@@ -263,7 +263,7 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
           if (tubo > .5) { c = vec3(texture(mapa, a + vec2(.0011, 0.)).r, texture(mapa, a).g, texture(mapa, a - vec2(.0011, 0.)).b); float f = fwidth(v.y) * 230.; c *= 1. - .17 * (.5 + .5 * sin(v.y * 1445.)) * smoothstep(.55, .2, f); c *= (.97 + .03 * sin(t * 90. + v.y * 7.)) * (.72 + .28 * pow(max(0., 16. * v.x * (1. - v.x) * v.y * (1. - v.y)), .32)); }
           else c = texture(mapa, a).rgb;
           o = vec4(c * k * b, 0.);
-        }` })); o.frustumCulled = false; escenaA.add(o);
+        }` })); o.frustumCulled = false; o.visible = false; pant[k].o = o; escenaA.add(o);
   }
   let tx = textos('es'), lang = 'es';
   // dónde vive cada proyecto secundario, qué enseña su pantalla y cómo se acerca la cámara: el sitio de una parada, con el aparato a la derecha de la lista
@@ -274,7 +274,7 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
 
   // ---------------------------------------------------------------- lo que se mueve: currículums que salen del portátil, mensaje enviado y vapor del café
   const escenaH = new THREE.Scene(), eje = (k, c, v) => v.setFromMatrixColumn(pant[k].m.value, c), centro = Object.fromEntries(Object.keys(pant).map((k) => [k, new THREE.Vector3().setFromMatrixPosition(pant[k].m.value)]));
-  const papel = (im) => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return t; };
+  const papel = (im) => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; if (im.complete && im.width) t.needsUpdate = true; else im.alCargar = () => { t.needsUpdate = true; }; return t; };
   // los 14 diseños de CVclick salen del portátil, la IA los lee de arriba abajo y se queda con uno (ELIGE: «Tech», de los que pasan bien los filtros automáticos)
   const ELIGE = 2, ALTO = .1485, ANCHO = .105, VERDE = 'vec3(.05, 1., .70)', luzH = { value: new THREE.Color() }, txH = papel(imgs[8]), txE = papel(imgs[9]);
   const hojas = Array.from({ length: 14 }, (_, i) => {
@@ -335,14 +335,16 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
   }
 
   // ---------------------------------------------------------------- qué enseña cada pantalla
-  const HORA = '13:05', aqui = () => new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false }); // en la escena siempre es mediodía; el PC antiguo da la hora de quien mira
+  const HORA = '13:05', cada = {}, alMinuto = (k, fn) => { const m = Math.floor(Date.now() / 6e4), q = cada[k]; return q && q[0] === m ? q[1] : (cada[k] = [m, fn()])[1]; }, aqui = () => alMinuto('h', () => new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false })); // en la escena siempre es mediodía; el PC antiguo da la hora de quien mira
   // cada pantalla luce donde es la protagonista; en las demás paradas queda en reposo, más apagada, para no competir con el texto
   const LUCE = { movil: ['vekral'], monitor: ['promptnow'], portatil: ['cvclick', 'contacto'], tpv: ['experiencia'], lector: ['experiencia'], crt: ['pie'], reloj: ['cvclick', 'contacto', 'intro'], radar: ['cvclick'], pulsera: ['vekral'], macbook: ['vekral'], movil2: ['vekral'], radar_txt: ['cvclick'] }, ANCHAS = ['intro', 'lanes', 'otros'];
   const ENCIENDE = { lampara: .5, reloj: .9, radar: 1.2, radar_txt: 1.2, pulsera: 2.1, macbook: 1.7, movil2: 2, monitor: 1.5, movil: 1.8, portatil: 2.3, tpv: 2.6, lector: 2.7, crt: 3 }, ya = (k) => suave(tope((est.enc - ENCIENDE[k]) / (k === 'crt' ? .9 : .4)));
   const niv = {}, modo = {}, cambia = {};
-  const pon = (k, clave, fn) => { if (!P[k]) return; const m = clave.split('|')[0]; if (modo[k] !== undefined && modo[k] !== m) cambia[k] = 0; modo[k] = m; P[k].pinta(clave + '|' + lang, fn); };
+  let nuevas = 0; const pon = (k, clave, fn) => { if (!P[k]) return; if (!P[k].clave) { if (nuevas >= 1) return; nuevas++; pant[k].o.visible = true; } const m = clave.split('|')[0]; if (modo[k] !== undefined && modo[k] !== m) cambia[k] = 0; modo[k] = m; P[k].pinta(clave + '|' + lang + '|' + nImg, fn); };
+  // el segundo móvil, cuando mide menos de 90 píxeles y no se puede leer, se redibuja 2 veces por segundo y no a cada fotograma
+  const calma = (k, T) => { const n = datos.pantallas[k].tam[0] / centro[k].distanceTo(cam.position) / rad * u.ppg, h = n < 90 ? 2 : 0; return h ? Math.floor(T * h) / h : T; };
   function pantallas(dt, quieto) {
-    const f = est.foco && APARATOS[est.foco], fa = f && f.a;
+    nuevas = 0; const f = est.foco && APARATOS[est.foco], fa = f && f.a;
     for (const k in pant) {
       let v = 0; if (fa) v = k === fa ? 1 : 0; else paradas.forEach((q, j) => { if (LUCE[k].includes(q.n) || ANCHAS.includes(q.n)) v = Math.max(v, suave(tope(1 - Math.abs(est.s - j) * 1.6))); });
       const ent = k === 'crt' && est.crt >= 0 ? suave(tope(est.crt)) : 0; if (ent) v = 1; // al meterse en el PC antiguo, su pantalla acaba tan viva como la versión XP que viene detrás
@@ -354,12 +356,12 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
     const av = quieto ? .1 : avance('vekral');
     if (fa === 'movil') rot('movil', est.foco); else { const p = av * 3.2 - .35, j = tope(Math.floor(p), 0, 2), q = j >= 2 ? 2 : j + suave(tope((p - j - .72) / .28)); pon('movil', `vekral|${q.toFixed(3)}`, (x, w, a) => D.movil(x, w, a, I, q, h)); }
     { const q = quieto ? 1 : tope((av - .08) / .62); pon('macbook', `entrenador|${q.toFixed(3)}`, (x, w, a) => D.entrenador(x, w, a, q)); } // lo que marca el cliente en el móvil le llega al entrenador
-    { const a = quieto ? { hoja: 1, dias: 24 } : D.pasoMind(niv.movil2 > .3 ? T : 0); pon('movil2', `mindai|${Object.values(a)}|${fra.status === 'loaded'}`, (x, w, h2) => D.mindai(x, w, h2, lang, a, h)); }
+    { const a = quieto ? { hoja: 1, dias: 24 } : D.pasoMind(niv.movil2 > .3 ? calma('movil2', T) : 0); pon('movil2', `mindai|${Object.values(a)}|${fra.status === 'loaded'}`, (x, w, h2) => D.mindai(x, w, h2, lang, a, h)); }
     if (fa === 'monitor') rot('monitor', est.foco); else { const q = quieto ? .97 : tope((avance('promptnow') - .06) / .86); pon('monitor', `promptnow|${q.toFixed(3)}`, (x, w, a) => D.monitor(x, w, a, I, q)); }
     if (fa === 'portatil') pon('portatil', f.img, (x, w, a) => D.portatil(x, w, a, I[f.img])); else if (id === 'contacto') pon('portatil', `correo|${est.msgV}|${dos}`, (x, w, a) => D.correo(x, w, a, est.msg, tx.correo, dos)); else pon('portatil', 'cvclick', (x, w, a) => D.portatil(x, w, a, I.cvclick));
     if (fa === 'tpv') rot('tpv', est.foco); else { const q = quieto ? 1 : tope(avance('experiencia') * 1.5); pon('tpv', `tpv|${q.toFixed(2)}`, (x, w, a) => D.tpv(x, w, a, tx.tpv, q)); }
     { const on = fa === 'lector', q = on && !quieto ? .5 + .5 * Math.sin(T * 3) : .5; pon('lector', `lector|${q.toFixed(2)}|${on}`, (x, w, a) => D.lector(x, w, a, q, on)); }
-    { const p = quieto ? 1 : tope((avance('vekral') - .40) / .10), q = suave(p), seg = quieto ? 40 : Math.floor(T) % 60, dia = new Intl.DateTimeFormat(lang, { weekday: 'short', day: 'numeric', timeZone: 'Europe/Madrid' }).format(new Date()).replace(/[.,]/g, '');
+    { const p = quieto ? 1 : tope((avance('vekral') - .40) / .10), q = suave(p), seg = quieto ? 40 : Math.floor(T) % 60, dia = alMinuto('d' + lang, () => new Intl.DateTimeFormat(lang, { weekday: 'short', day: 'numeric', timeZone: 'Europe/Madrid' }).format(new Date()).replace(/[.,]/g, ''));
       pon('pulsera', `p|${q.toFixed(3)}|${q < 1 ? seg : ''}`, (x, w, a) => D.pulsera(x, w, a, { hora: h, dia, seg, q, T: tx.pulsera })); }
     { const vivo = !quieto && niv.radar > .2, giro = quieto ? null : Math.round(T * (vivo ? 15 : 1)) / (vivo ? 15 : 1) * 80 % 360; // solo se redibuja seguido cuando se ve
       const cielo = () => [...ciudad.aviones.values()].filter((v) => !v.fuera && v.p).map((v) => ({ az: v.lon + 122, km: v.dist / 1000, rumbo: v.dato.rumbo || 0, nombre: v.dato.vuelo, dato: v.dato })).sort((A, B) => A.km - B.km);
@@ -385,18 +387,37 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
 
   // ---------------------------------------------------------------- cámara
   const cam = new THREE.PerspectiveCamera(28, 1, .05, 60), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(); cam.up.set(0, 0, 1);
-  let W = 0, H = 0, esc = 1, anchoL = 0, altoL = 0; const TOPE = 5.2e6; /* las imágenes de la oficina tienen 4,9 millones de píxeles: dibujar más no enseña más */
+  let W = 0, H = 0, esc = 1, anchoL = 0, altoL = 0, medida = ''; const TOPE = 5.2e6; /* las imágenes de la oficina tienen 4,9 millones de píxeles: dibujar más no enseña más */
   function mide() {
     const c = lienzo.parentElement.getBoundingClientRect(); let dpr = Math.min(devicePixelRatio || 1, 2); W = Math.max(2, Math.round(c.width)) || innerWidth; H = Math.max(2, Math.round(c.height)) || innerHeight; if (lienzo.parentElement === document.body) { W = innerWidth; H = innerHeight; }
-    dpr = Math.min(dpr, Math.sqrt(TOPE / (W * H))) * esc; const suaves = W * H * dpr * dpr > 4.2e6 ? 2 : 4; if (rt.samples !== suaves) { rt.dispose(); rt.samples = suaves; } // con píxeles tan pequeños bastan dos muestras por borde
+    dpr = Math.min(dpr, Math.sqrt(TOPE / (W * H))) * esc; const m = [W, H, dpr, !!ext].join(); if (m === medida) return; medida = m; // en el teléfono, plegar la barra avisa de un cambio de tamaño que aquí no lo es: volver a medir borraría el lienzo
+    const suaves = W * H * dpr * dpr > 4.2e6 ? 2 : 4; if (rt.samples !== suaves) { rt.dispose(); rt.samples = suaves; } // con píxeles tan pequeños bastan dos muestras por borde
     R.setPixelRatio(dpr); R.setSize(W, H, false); const a = W / H; anchoL = a > 16 / 9 ? W : H * 16 / 9; altoL = anchoL * 9 / 16; // lienzo 16:9 que cubre la ventana
     const w = Math.round(W * dpr), h = Math.round(H * dpr); rt.setSize(w, h); guardada.setSize(w, h); hechaCon = null; br.forEach((b, i) => b.setSize(Math.max(4, Math.round(w / 4 / 2.4 ** i)), Math.max(4, Math.round(h / 4 / 2.4 ** i))));
-    const ppg = Math.max(w, h * 16 / 9) / (2 * Math.tan(14 * rad) * 16 / 9) * rad; u.tam2.value.set(w, h); u.ppg = ppg; ciudad.mide(w, h, ppg, suaves); if (ext) ext.mide(W, H, w, h);
+    const ppg = Math.max(w, h * 16 / 9) / (2 * Math.tan(14 * rad) * 16 / 9) * rad; u.tam2.value.set(w, h); u.ppg = ppg; ciudad.mide(w, h, ppg, suaves); if (ext) ext.mide(W, H, w, h); encaja();
   }
   const junta = (A, B, k) => { const o = {}; for (const c of CAMPOS) o[c] = mezcla(A[c], B[c], k); return o; };
   function zambullida() { // de frente a la pantalla del PC antiguo hasta que la llena toda
     const n = eje('crt', 2, new THREE.Vector3()).normalize(), c = centro.crt, [sw, sh] = datos.pantallas.crt.tam, tan = Math.tan(14 * rad), az = Math.atan2(n.x, -n.y) / rad, el = Math.asin(n.z) / rad;
     return { x: c.x, y: c.y, z: c.z, az, el, inc: el, ld: Math.log(Math.min(sh / (2 * tan * H / altoL), sw / (2 * tan * 16 / 9 * W / anchoL)) * .90), cx: .5, mx: .5, sube: 0, sx: 0, sy: 0, tan, rx: .5 };
+  }
+  // ---- de pie: cada aparato se centra en el hueco que deja el texto (lo mide la página: est.hueco[parada] = [arriba, abajo] en px)
+  const sonda = new THREE.PerspectiveCamera(28, 16 / 9, .05, 60); sonda.up.set(0, 0, 1);
+  function caja(c, k) { // lo que ocupa una pantalla en el encuadre 16:9, de 0 a 1
+    const az = c.az * rad, el = c.el * rad, inc = c.inc * rad, ra = Math.exp(c.ld), [w, h] = datos.pantallas[k].tam; let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+    sonda.position.set(c.x + ra * Math.sin(az) * Math.cos(el), c.y - ra * Math.cos(az) * Math.cos(el), c.z + ra * Math.sin(el));
+    sonda.lookAt(v3.set(-Math.sin(az) * Math.cos(inc), Math.cos(az) * Math.cos(inc), -Math.sin(inc)).add(sonda.position)); sonda.fov = 2 * Math.atan(c.tan) / rad; sonda.updateProjectionMatrix(); sonda.updateMatrixWorld();
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { v3.set(a * w / 2, b * h / 2, 0).applyMatrix4(pant[k].m.value).project(sonda); const x = (v3.x + 1) / 2 + c.sx, y = (1 - v3.y) / 2 + c.sy; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return { x0, x1, y0, y1 };
+  }
+  const CUERPO = { movil: [.03, .14], movil2: [.03, .14], macbook: [.05, .12], monitor: [.06, .30], portatil: [.50, .30], tpv: [.06, .30], lector: [.35, .6], crt: [.2, .32] }, PROTA = { vekral: 'movil', promptnow: 'monitor', cvclick: 'portatil', experiencia: 'tpv', pie: 'crt' };
+  const deFabrica = [...paradas.map((q) => q.plano), ...Object.values(CERCAS).map((q) => q.plano)].map((c) => [c, { ...c }]); let alza = 0;
+  function alto(c, k, [a, b]) { const m = caja(c, k), h = m.y1 - m.y0, y0 = m.y0 - h * CUERPO[k][0], y1 = m.y1 + h * CUERPO[k][1], g = (b - a) / H; return tope(y1 - y0 > g ? y0 - a / H : (y0 + y1) / 2 - (a + b) / 2 / H, 0, .42); }
+  function encaja() {
+    for (const [c, f] of deFabrica) Object.assign(c, f); alza = 0; if (W >= H || !est.hueco) return;
+    for (const n in PROTA) if (est.hueco[n]) paradas[cual(n)].plano.sube = alto(paradas[cual(n)].plano, PROTA[n], est.hueco[n]);
+    if (est.hueco.vekral) alza = alto(paradas[cual('vekral')].plano, 'macbook', est.hueco.vekral) - paradas[cual('vekral')].plano.sube;
+    const g0 = est.hueco.otros, T = [...(g0 ? Object.keys(CERCAS).map((k) => [CERCAS[k].plano, k, g0]) : []), ...(est.hueco.pie ? [[paradas[cual('pie')].plano, 'crt', est.hueco.pie]] : [])]; for (const [c, k, g] of T) { let m = caja(c, k); const f = tope(Math.max((m.x1 - m.x0) * anchoL / (W * .84), (m.y1 - m.y0) * (1 + CUERPO[k][0] + CUERPO[k][1]) * H / (g[1] - g[0])), .8, 2); c.ld += Math.log(f); m = caja(c, k); c.mx = (m.x0 + m.x1) / 2; c.sube = alto(c, k, g); }
   }
   let act = null, pes = null; // encuadre y peso de cada parada en este momento
   // ---------------------------------------------------------------- salir por la ventana: la cámara se pega al cristal, se cambia a la ciudad que se recorre y al volver se hace al revés
@@ -421,7 +442,7 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
   function objetivo(dt) {
     const N1 = paradas.length - 1, s = tope(est.s, 0, N1), i = Math.min(N1 - 1, Math.floor(s)), fr = s - i, k = suave(tope((fr - est.meseta) / (1 - 2 * est.meseta))), w = paradas.map((_, j) => (j === i ? 1 - k : j === i + 1 ? k : 0));
     let o = junta(paradas[i].plano, paradas[i + 1].plano, k), vk = est.vk, meta = fr > .5 ? i + 1 : i; const F = est.foco && CERCAS[APARATOS[est.foco]?.a];
-    if (F) { o = { ...F.plano }; w.fill(0); w[F.i] = 1; meta = F.i; vk = est.vk && 3.2; est.vuelve = 1; } else if (est.p) { o.az += ((est.p[paradas[meta].n] ?? .5) - .5) * 2.2; if (est.vuelve > 0) { est.vuelve -= dt; vk = est.vk && 3.2; } }
+    if (F) { o = { ...F.plano }; w.fill(0); w[F.i] = 1; meta = F.i; vk = est.vk && 3.2; est.vuelve = 1; } else if (est.p) { if (W < H && est.hueco) o.sube *= 1 - 2.8 * k * (1 - k); /* a mitad de viaje baja la vista: debajo de la mesa no hay detalle */ const pn = cual('promptnow'); if (W < H && est.hueco && w[pn] > 0) { const q = sube(.35, .6, est.p.promptnow ?? 0) * w[pn], z = CERCAS.monitor.plano; for (const c of CAMPOS) o[c] = mezcla(o[c], z[c], q); } o.az += ((est.p[paradas[meta].n] ?? .5) - .5) * 2.2; if (est.vuelve > 0) { est.vuelve -= dt; vk = est.vk && 3.2; } }
     if (est.mirar || est.mir > 0) { est.mir = tope(est.mir + (est.mirar ? dt / 1.7 : -dt / 1.5) * (vk ? 1 : 100)); const q = suave(est.mir), z = mirador(); for (const c of CAMPOS) o[c] = mezcla(o[c], z[c], q); w.forEach((v, j) => { w[j] = mezcla(v, j === 0 ? 1 : 0, sube(.05, .6, q)); }); vk = est.vk && 9; }
     if (est.enc < 4.5 && est.vk) o.ld -= .06 * (1 - suave(tope(est.enc / 4.5)));
     if (est.crt >= 0) { est.crt = Math.max(0, est.crt + est.sentido * dt / est.durCrt); if (est.corte) { act = null; est.corte = false; } const q = suave(tope(est.crt)), z = zambullida(); for (const c of CAMPOS) o[c] = mezcla(o[c], z[c], c === 'ld' ? q : suave(tope(q * 1.25))); vk = est.vk && 14; meta = N1; const g1 = sube(.05, .55, q); w.forEach((v, j) => { w[j] = mezcla(v, j === N1 ? 1 : 0, g1); }); /* de cerca, el PC antiguo lo pone su propia parada, que lo tiene grande */ if ((est.sentido > 0 ? est.crt >= 1.08 : est.sentido < 0 && !est.crt) && est.fin) { const g = est.fin; est.fin = null; if (est.sentido < 0) est.crt = -1; g(); } }
@@ -433,10 +454,10 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
     const orden = pes.map((v, j) => j).sort((a, b) => pes[b] - pes[a]), a = orden[0], b = pes[orden[1]] > .001 ? orden[1] : a < N1 ? a + 1 : a - 1;
     return { a, b, k: pes[b] / (pes[a] + pes[b]), meta };
   }
-  let lado = 0;
+  let lado = 0, sobe = 0;
   function paseo(dt, quieto) { // en un móvil de pie no caben los aparatos de Vekral: la cámara va del teléfono del cliente al MacBook del entrenador y vuelve, sin salirse de la franja que hay dibujada
-    const p = pes[cual('vekral')], t = est.pas % 13; est.pas = p > .6 && !quieto ? est.pas + dt : p < .05 ? 0 : est.pas;
-    lado = W < H ? p * Math.max(0, D_.vekral.franja / 2 - .004 - W / (2 * anchoL)) * (2 * (suave(tope((t - 3.2) / 2)) - suave(tope((t - 10.8) / 2))) - 1) : 0;
+    const p = est.foco && CERCAS[APARATOS[est.foco]?.a] ? 0 : pes[cual('vekral')], t = est.pas % 13; est.pas = p > .6 && !quieto ? est.pas + dt : p < .05 ? 0 : est.pas;
+    const v = suave(tope((t - 3.2) / 2)) - suave(tope((t - 10.8) / 2)); lado = W < H ? p * Math.max(0, D_.vekral.franja / 2 - .004 - W / (2 * anchoL)) * (2 * v - 1) : 0; sobe = p * v * alza;
   }
   function camara(m) {
     const gx = 1.2 - suave(est.mir) * (W < H ? 12.2 : 7.2), /* junto al cristal, mover el ratón es girar la cabeza */ gy = .7 + suave(est.mir) * 1.5, az = (m.az + est.ox * gx) * rad, el = (m.el + est.oy * gy) * rad, inc = (m.inc + est.oy * gy) * rad, ra = Math.exp(m.ld);
@@ -444,7 +465,7 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
     cam.lookAt(v3.set(-Math.sin(az) * Math.cos(inc), Math.cos(az) * Math.cos(inc), -Math.sin(inc)).add(cam.position));
     cam.fov = 2 * Math.atan(m.tan) / rad; cam.aspect = 16 / 9; const a = W / H, w = anchoL, h = altoL; // (setViewOffset actualiza la proyección)
     // en vertical se centra el aparato (mx) y se sube la imagen: el texto va debajo
-    const x = a < 1 ? tope((m.mx + lado) * w - W / 2, 0, w - W) : (w - W) * m.rx, y = a < 1 ? m.sube * H : (h - H) * .42;
+    const x = a < 1 ? tope((m.mx + lado) * w - W / 2, 0, w - W) : (w - W) * m.rx, y = a < 1 ? (m.sube + sobe) * H : (h - H) * .42;
     cam.setViewOffset(w, h, x - m.sx * w, y - m.sy * h, W, H);
     if (est.libre) { const [lo, la, fo] = est.libre; cam.clearViewOffset(); cam.fov = fo; cam.aspect = a; cam.position.set(0, 0, 1); cam.lookAt(v3.set(Math.sin(lo * rad) * Math.cos(la * rad), Math.cos(lo * rad) * Math.cos(la * rad), 1 + Math.sin(la * rad))); cam.updateProjectionMatrix(); } // solo para revisar el cielo
     cam.updateMatrixWorld(); u.vp.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); u.ojo.value.copy(cam.position);
@@ -505,11 +526,13 @@ export async function creaOficina({ lienzo, carpeta = 'capas/', mallaEn = carpet
     let f = rt; for (let j = 0; j < 4; j++) { uB.f.value = f.texture; uB.e.value.set(1.4 / f.width, 1.4 / f.height); uB.k.value = j ? 1e4 : 6; R.setRenderTarget(br[j]); R.render(mBaja, camO); f = br[j]; }
     R.setRenderTarget(null); R.render(mFin, camO);
   }
-  addEventListener('resize', mide); mide();
+  let muerta = false; addEventListener('resize', () => { if (!muerta) mide(); }); mide();
+  const compila = [...ciudad.compila(), ...[escena, escenaA, escenaH, escenaQ].map((e) => R.compileAsync(e, cam)), ...[escenaP, mMezcla, mCopia, mFondo, mBaja, mFin].map((e) => R.compileAsync(e, camO))]; // los sombreadores se preparan a la vez que se bajan las imágenes, sin parar la página
   { const d = directo && directo(); if (d && d.tiempo) ciudad.tiempo(d.tiempo); } // si ya se sabe qué tiempo hace, el primer cielo sale bien
-  await ciudad.lista(); // no se enseña nada hasta tener el cielo de ahora y la parada en la que se empieza
+  ciudad.luz0(); est.enc = 9; luz(); est.enc = 0; const primera = Promise.resolve().then(() => espera([tope(Math.round(desde), 0, paradas.length - 1)])); // las imágenes se piden ya, mientras se preparan los sombreadores y las nubes
+  await compila[0]; await ciudad.lista(); await primera; await Promise.all(compila); // no se enseña nada hasta tener el cielo de ahora y la parada en la que se empieza
   est.enc = 9; ciudad.paso(0, 0, true); luz(); est.enc = 0;
   async function espera(qs) { for (let n = 0; n < 400 && !qs.every((j) => lista(paradas[j])); n++) { reparte(qs[0]); if (enCurso) await new Promise((ok) => avisos.push(ok)); else break; } }
   await espera([tope(Math.round(desde), 0, paradas.length - 1)]);
-  return { R, est, pinta, mide, paradas, ciudad, malla, K, espera, lista, reparte, otroJuego, aparatoEn, ventanaEn, avionesALaVista, trae, SITIOS, get ext() { return ext; }, APARATOS, get enCurso() { return enCurso; }, idioma(l) { lang = l; tx = textos(l); }, get escala() { return esc; }, set escala(v) { esc = v; mide(); }, get tam() { return [rt.width, rt.height]; } };
+  return { traeLuego() { luego.splice(0).forEach((f) => f()); }, muere() { muerta = true; }, R, est, pinta, mide, paradas, ciudad, malla, K, espera, lista, reparte, otroJuego, aparatoEn, ventanaEn, avionesALaVista, trae, encaja, SITIOS, get ext() { return ext; }, APARATOS, get enCurso() { return enCurso; }, idioma(l) { lang = l; tx = textos(l); }, get escala() { return esc; }, set escala(v) { esc = v; mide(); }, get tam() { return [rt.width, rt.height]; } };
 }

@@ -36,14 +36,14 @@ export async function crear({ lienzo, reducido = false, textos, alFallar, desde 
     if (on) est.enc += dt * (reducido ? 20 : 1); est.vk = reducido && est.crt < 0 ? 0 : 6.5;
     const libre = reducido || est.crt >= 0 || est.sal >= 0; est.ox = m(est.ox, libre ? 0 : mx, 2.6, dt); est.oy = m(est.oy, libre ? 0 : my, 2.6, dt); O.pinta(dt, reducido);
   }
-  function para() { vivo = false; lienzo.style.opacity = 0; if (alFallar) alFallar(); }
+  function para(porque) { vivo = false; O.muere(); lienzo.style.opacity = 0; if (alFallar) alFallar(porque); }
   let mente = null; const prepara = () => { ciudad.rev.prepara().catch(() => 0); return mente ||= baja(capas + 'ia.bin').then(async (r) => red(await r.arrayBuffer())).catch((e) => { mente = null; throw e; }); };
-  let ritmo = 0;
+  let ritmo = 0; const dts = [];
   function mideRitmo(ahora, dt) { // si el equipo no llega baja la resolución antes que ir a tirones, y la recupera cuando va sobrado
-    cuadros++; seg += dt; if (seg < .5) return; const fps = cuadros / seg; cuadros = seg = 0; if (est.fase !== 'fuera') ritmo = ritmo ? ritmo * .7 + fps * .3 : fps;
+    cuadros++; seg += dt; dts.push(dt); if (seg < .5) return; const fps = 1 / dts.sort((a, b) => a - b)[dts.length >> 1]; cuadros = seg = 0; dts.length = 0; if (est.enc < 5) return; if (est.fase !== 'fuera') ritmo = ritmo ? ritmo * .7 + fps * .3 : fps;
     if (fps < 42 && O.escala > .55) { bien = 0; if (++lento > 3) { O.escala *= .85; lento = 0; if (ahora - subio < 15e3) espera = Math.min(240, espera * 3); } }
     else if (fps < 9 && O.escala <= .55) { if (++rendido > 10) para(); }
-    else { rendido = 0; if (O.escala < 1 && fps > 54) { lento = 0; if (++bien > espera) { O.escala = Math.min(1, O.escala / .85); bien = 0; subio = ahora; } } }
+    else { rendido = 0; if (fps >= 42) lento = 0; if (O.escala < 1 && fps > 54) { lento = 0; if (++bien > espera) { O.escala = Math.min(1, O.escala / .85); bien = 0; subio = ahora; } } }
   }
   // Cuántos fotogramas se dibujan: al moverse, entre 58 y 115 por segundo aunque el monitor vaya a más; quieta, unos 30, que para nubes, coches y aviones basta; con otra ventana delante, unos 15.
   let hz = 60, antR = 0, pintados = 0, despierto = 0; const pasos = [], despierta = () => { despierto = performance.now() + 500; };
@@ -54,17 +54,17 @@ export async function crear({ lienzo, reducido = false, textos, alFallar, desde 
   }
   function bucle(ahora) {
     if (!vivo) return; requestAnimationFrame(bucle); const n = cada(ahora); if (!activo || document.hidden) { ant = ahora; return; } if (ahora - ant < (n - .5) * 1000 / hz) return; // por tiempo y no por cuenta: un fotograma lento no retrasa al siguiente
-    const dt = Math.min(.1, (ahora - ant) / 1000), deprisa = n <= Math.max(1, Math.floor(hz / 58)); ant = ahora; pintados++; cuadro(Math.min(dt, .07)); if (deprisa) mideRitmo(ahora, dt); else cuadros = seg = 0; // en reposo no se juzga al equipo: va despacio a propósito
+    const dt = Math.min(.1, (ahora - ant) / 1000), deprisa = n <= Math.max(1, Math.floor(hz / 58)); ant = ahora; pintados++; cuadro(Math.min(dt, .07)); if (deprisa) mideRitmo(ahora, dt); else cuadros = seg = dts.length = 0; // en reposo no se juzga al equipo: va despacio a propósito
   }
   // al girar el móvil o agrandar la ventana puede hacer falta otro juego de imágenes
   let cita = 0, cambiando = false;
   addEventListener('resize', () => { clearTimeout(cita); cita = setTimeout(async () => {
-    const q = juego(); if (cambiando || q === puesto || (puesto === 'oficina' && q === 'oficina-s')) return; cambiando = true; const v = lienzo.style.opacity; lienzo.style.opacity = 0; activo = false;
+    const q = juego(); if (!vivo || cambiando || q === puesto || (puesto === 'oficina' && q === 'oficina-s')) return; cambiando = true; const v = lienzo.style.opacity; lienzo.style.opacity = 0; activo = false;
     try { await O.otroJuego(`${capas}${q}/`); puesto = q; } catch (e) { console.warn(e.message); } activo = true; cambiando = false; lienzo.style.opacity = v;
   }, 450); });
-  lienzo.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (vivo) para(); });
+  lienzo.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (vivo) para('perdido'); });
 
-  cuadro(.016); requestAnimationFrame((t) => { ant = t; bucle(t); });
+  cuadro(.016); setTimeout(() => O.traeLuego(), 1200); requestAnimationFrame((t) => { ant = t; bucle(t); });
   return {
     /** a → b: tramo entre dos secciones; k: avance del tramo; p: avance dentro de cada sección */
     situa(a, b, k, p) { const i = n(a), j = n(b); est.s = reducido ? (k < .5 ? i : j) : i + (j - i) * k; for (const q in p) est.p[LUGAR[q] || q] = p[q]; },
@@ -74,6 +74,8 @@ export async function crear({ lienzo, reducido = false, textos, alFallar, desde 
     idioma(l) { O.idioma(l); },
     mensaje(q) { Object.assign(est.msg, q); est.msgV++; },
     enviado() { est.envio = 0; },
+    /** Hueco libre de cada parada, en px desde arriba: { vekral: [70, 390] }. De pie, la cámara centra ahí el aparato. */
+    hueco(h) { est.hueco = h; O.encaja(); },
     pausa(v) { activo = !v; },
     // datos en directo (directo.js): tiempo que hace y vuelos
     tiempo(q, ya) { ciudad.tiempo(q, ya); est.grados = q.grados != null ? Math.round(q.grados) : null; },
@@ -88,8 +90,8 @@ export async function crear({ lienzo, reducido = false, textos, alFallar, desde 
       const x = await O.trae(avisa, chico || O.escala < 1 || (ritmo && ritmo < 50)); /* si la mesa ya va justa, fuera se usa la versión ligera */ avisa(1); if (est.fase) return x; est.foco = null; est.fase = 'sale'; est.sal = 0; await new Promise((ok) => { est.alSalir = ok; });
       const s = O.SITIOS.sagrada; x.vuela({ x: s[0], y: s[1], z: 78, d: innerWidth < innerHeight ? 760 : 540, az: 101, el: 15 }, 6.5, () => { x.est.girando = !reducido; }); return x;
     },
-    /** Vuelve a la mesa por el mismo cristal. */
-    volver() { const x = O.ext; if (!x || est.fase !== 'fuera') return Promise.resolve(); x.est.sel = -1; return new Promise((ok) => { est.alVolver = ok; x.vuela(x.ventana(), 3.2, () => { est.fase = 'funde'; }, false); }); },
+    /** Vuelve a la mesa por el mismo cristal. alLlegar = ya está en el cristal (la promesa se cumple al acabar de entrar). */
+    volver(alLlegar) { const x = O.ext; if (!x || est.fase !== 'fuera') return Promise.resolve(); x.est.sel = -1; return new Promise((ok) => { est.alVolver = ok; x.vuela(x.ventana(), 1.9, () => { est.fase = 'funde'; if (alLlegar) alLlegar(); }, false); }); },
     /** La cámara se acerca a la ventana sin salir de la oficina, y se va trayendo lo que hará falta para cambiar la ciudad. */
     mirar(v) { est.mirar = v; if (v) { est.foco = null; prepara().catch(() => 0); } },
     /** Lo que entiende la red de una frase (ia.js). ahora = { tiempo, cambios }. */

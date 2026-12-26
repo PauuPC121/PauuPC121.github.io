@@ -47,9 +47,10 @@
   --tono:var(--lampara);
   --cromo:linear-gradient(180deg,#fff 0%,#f2f3f6 14%,#d2d4da 42%,#a8abb3 50%,#e2e4ea 58%,#fff 78%,#bfc2ca 100%);
   --serif:"Cormorant Garamond",Georgia,serif; --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --lado:clamp(1.25rem,5.6vw,6.5rem); --alto:100vh;
+  --lado:clamp(1.25rem,5.6vw,6.5rem); --alto:100vh; --todo:100vh;
 }
-@supports(height:100svh){:root{--alto:100svh}}
+/* en el teléfono la barra del navegador se pliega al bajar: --alto es lo que se ve con la barra y --todo lo que se ve sin ella */
+@supports(height:100svh){:root{--alto:100svh;--todo:100lvh}}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;background:var(--noche);-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--luz);font:400 1.0625rem/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -68,6 +69,8 @@ button{cursor:pointer;background:none;border:0;padding:0}
 /* ---------- el escritorio 3D, fijo detrás de todo */
 #escena{position:fixed;inset:0;height:100vh;z-index:0;background:var(--noche) url(img/escritorio-apagado.webp) 50% 50%/cover no-repeat}
 @supports(height:100lvh){#escena{height:100lvh}}
+/* Safari de iPhone pinta su barra de abajo con el color del fondo: la escena se funde con él para que no se vea el corte */
+@supports(-webkit-touch-callout:none){@media (max-width:820px){#escena::before{content:"";position:absolute;z-index:1;inset:auto 0 0;height:7rem;background:linear-gradient(transparent,rgb(7 8 13 / .82) 65%,var(--noche));pointer-events:none}}}
 #escena canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s}
 @media (max-aspect-ratio:3/4){#escena{background-image:url(img/escritorio-apagado-m.webp)}#escena.sin3d,.encendida #escena{background-image:url(img/escritorio-m.webp)!important}}
 #escena.viva canvas{opacity:1}
@@ -120,6 +123,9 @@ section,footer{position:relative}
 .fija{position:sticky;top:0;height:var(--alto);display:grid;align-content:center;padding:5.5rem var(--lado) 3rem;--v:1}
 .fija>*,.flota{opacity:var(--v);transform:translateY(calc((1 - var(--v)) * 1.4rem))}
 .fija::before,.velo::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--v,1)}
+/* el sombreado está quieto en la pantalla y solo cambia de intensidad: si subiera con la sección, su borde se vería como un corte */
+@media (min-height:521px){.fija::before,#inicio .fija::before{position:fixed;inset:0 0 auto;height:var(--todo)}}
+@media (min-height:521px) and (min-width:821px){.velo::before{position:fixed;inset:0 0 auto;height:var(--todo)}}
 h1,h2,h3{font-family:var(--serif);font-weight:600;text-wrap:balance}
 h2,.nombre{font-size:clamp(2.9rem,6.2vw,5.9rem);line-height:.94;letter-spacing:-.018em}
 
@@ -194,7 +200,7 @@ h1{font-size:clamp(2.6rem,min(4.5vw,9vh),5.2rem);line-height:.98;letter-spacing:
 #sobre-mi{min-height:175vh}
 #sobre-mi .fija{justify-items:end}
 #sobre-mi .fija::before{background:linear-gradient(270deg,rgb(6 7 14 / .84) 0%,rgb(6 7 14 / .70) 34%,transparent 62%)}
-@media (min-aspect-ratio:3/4){#contacto.velo::before{background:linear-gradient(90deg,rgb(6 7 12 / .975) 0%,rgb(6 7 12 / .95) 30%,rgb(6 7 12 / .55) 42%,transparent 58%)}#sobre-mi .fija::before{background:linear-gradient(270deg,rgb(6 8 16 / .93) 0%,rgb(6 8 16 / .86) 36%,transparent 66%)}}
+@media (min-aspect-ratio:1/1),(min-width:821px) and (min-aspect-ratio:3/4){#contacto.velo::before{background:linear-gradient(90deg,rgb(6 7 12 / .975) 0%,rgb(6 7 12 / .95) 30%,rgb(6 7 12 / .55) 42%,transparent 58%)}#sobre-mi .fija::before{background:linear-gradient(270deg,rgb(6 8 16 / .93) 0%,rgb(6 8 16 / .86) 36%,transparent 66%)}}
 #sobre-mi dt{color:var(--luz-2)}
 #sobre-mi .txt{width:min(35rem,46vw);margin-right:clamp(1.5rem,3.4vw,4rem)}
 #sobre-mi .txt p{margin-top:1.1rem;font-size:1.12rem}
@@ -209,6 +215,7 @@ form{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.6rem}
 form .t{grid-column:1/-1}
 label{display:grid;gap:.35rem;font-weight:500;font-size:.98rem}
 input,select,textarea{width:100%;background:rgb(18 20 30 / .74);border:1px solid var(--linea-2);border-radius:10px;padding:.72rem .9rem;font-weight:400;font-size:1rem;transition:border-color .2s,background-color .2s}
+input,select,textarea{scroll-margin-top:7.5rem} /* al saltar a un campo sin rellenar, la cabecera no lo tapa */
 input:hover,select:hover,textarea:hover{border-color:rgb(255 255 255 / .5)}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--lampara);outline-offset:1px;background:rgb(18 20 30 / .95)}
 textarea{min-height:7.5rem;resize:vertical;line-height:1.5}
@@ -232,9 +239,10 @@ dialog{border:0;padding:0;color:inherit;background:none;max-width:none;max-heigh
 .ficha{position:fixed;inset:0 0 0 auto;width:min(38rem,100vw);height:100%;margin:0;background:rgb(12 13 20 / .90);backdrop-filter:blur(26px) saturate(1.3);box-shadow:-40px 0 90px rgb(0 0 0 / .6);border-left:1px solid var(--linea-2)}
 .ficha[open]{animation:entra .5s cubic-bezier(.16,.9,.2,1)}
 @keyframes entra{from{transform:translateX(100%)}}
+html:has(dialog[open]){overflow:hidden}
 .ficha::backdrop{background:rgb(4 5 9 / .38)}
 .ficha .rollo{height:100%;overflow:auto;padding:1.2rem clamp(1.3rem,4vw,2.8rem) 2.5rem;overscroll-behavior:contain}
-.ficha .barra{display:flex;gap:.4rem;justify-content:flex-end;position:sticky;top:0}
+.ficha .barra{display:flex;gap:.4rem;justify-content:flex-end;position:sticky;top:0;z-index:2}.ficha .barra::before{content:"";position:absolute;z-index:-1;inset:-1.2rem -3rem -1rem;background:linear-gradient(rgb(12 13 20 / .96) 62%,transparent);pointer-events:none}
 .redondo{width:2.75rem;height:2.75rem;border-radius:50%;display:grid;place-items:center;background:rgb(30 32 44 / .9);border:1px solid var(--linea)}
 .redondo:hover{background:rgb(70 74 96 / .9)}
 .redondo svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -266,7 +274,7 @@ body:has(#vpick[open]) :is(.cab,.mapa,main,.pie){opacity:0}
 .vp-opt b,.vp-opt small{position:relative} /* por encima de la sombra de la miniatura */
 .recordar{display:inline-flex;grid-auto-flow:column;align-items:center;gap:.6rem;font-weight:400;padding:.5rem;cursor:pointer}
 .recordar input{width:1.2rem;height:1.2rem;accent-color:#e0a04a;margin:0}
-#toast{position:fixed;left:50%;bottom:1.6rem;z-index:95;transform:translate(-50%,2rem);opacity:0;pointer-events:none;background:rgb(20 22 32 / .95);border:1px solid var(--linea-2);padding:.6rem 1.2rem;border-radius:99px;transition:opacity .3s,transform .3s}
+#toast{position:fixed;left:50%;bottom:calc(1.6rem + env(safe-area-inset-bottom,0px));z-index:95;transform:translate(-50%,2rem);opacity:0;pointer-events:none;background:rgb(20 22 32 / .95);border:1px solid var(--linea-2);padding:.6rem 1.2rem;border-radius:99px;transition:opacity .3s,transform .3s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .viaje .cab,.viaje .mapa,.viaje main,.viaje .pie{opacity:0;transition:opacity .45s;pointer-events:none}
 .viaje #avion{opacity:0!important}
@@ -275,15 +283,17 @@ body:has(#vpick[open]) :is(.cab,.mapa,main,.pie){opacity:0}
 /* ---------- pantallas pequeñas */
 @media (min-width:1800px) and (min-height:950px){html{font-size:112.5%}}
 @media (max-width:1080px){.menu,.cab .fx{display:none}.abrir{display:block}.cab .marca{margin-right:auto}
-  .cab.abierta{background:rgb(7 8 13 / .97);bottom:0;align-content:start;flex-wrap:wrap}
+  .cab.abierta{background:rgb(7 8 13 / .97);bottom:0;align-content:start;flex-wrap:wrap;overflow-y:auto;overscroll-behavior:contain}
   .cab.abierta .menu{display:grid;order:9;width:100%;gap:0;margin-top:1.5rem}
   .cab.abierta .menu a{font:600 2.3rem/1.1 var(--serif);color:#fff;padding:.85rem 0;border-bottom:1px solid var(--linea)}
   .cab.abierta .fx{display:flex;order:10;margin-top:1rem}}
-@media (max-width:820px){
+#puntos{display:none}
+@media (max-width:639px),(max-width:820px) and (max-aspect-ratio:1/1){
   body{font-size:1rem}
   .mapa{display:none}
   .fija{padding:5rem var(--lado) 1.6rem}
-  #inicio .fija{padding:5.2rem var(--lado) 0}
+  #inicio .fija{padding:5.2rem var(--lado) 1rem;grid-template-rows:repeat(4,auto) 1fr;align-content:stretch}
+  #inicio .vivo{position:static;align-self:end;padding-top:1rem}
   h1{font-size:clamp(2.45rem,11.2vw,3.7rem)}
   #inicio .fija::before{background:linear-gradient(rgb(7 8 16 / .62) 46%,transparent 68%,transparent 74%,rgb(7 8 16 / .78) 92%)}
   .disp{margin:0;order:-1;width:100%}
@@ -304,18 +314,22 @@ body:has(#vpick[open]) :is(.cab,.mapa,main,.pie){opacity:0}
   #otros .hint{display:none}
   .lista{display:flex;gap:.8rem;overflow-x:auto;scroll-snap-type:x mandatory;margin:1rem calc(var(--lado) * -1) 0;padding:0 var(--lado) .8rem;scrollbar-width:none}
   .lista::-webkit-scrollbar{display:none}
-  .lista li{flex:0 0 min(80vw,21rem);scroll-snap-align:center}
+  .lista{overscroll-behavior-x:contain}
+  .lista li{flex:0 0 min(76vw,20rem);scroll-snap-align:center}
+  #puntos{display:flex;gap:.45rem;justify-content:center;margin-top:.35rem}
+  #puntos i{width:.4rem;height:.4rem;border-radius:99px;background:rgb(255 255 255 / .28);transition:width .3s,background-color .3s}
+  #puntos i.on{width:1.3rem;background:var(--lampara)}
   .lista .fila,.lista li:last-child .fila{border:1px solid var(--linea);background:rgb(20 22 32 / .72);border-radius:14px;padding:1rem 1.1rem;height:100%;align-content:start}
   .fila.on{border-color:rgb(255 200 120 / .65)!important}
   .fila span,.fila.on span{grid-template-rows:1fr;margin-top:.35rem}
   .fila b{font-size:1.7rem}
   #sobre-mi{min-height:0}
-  #sobre-mi .fija{position:relative;height:auto;padding-top:56vh;padding-bottom:5rem;justify-items:start}
-  #sobre-mi .fija::before{background:linear-gradient(0deg,rgb(6 7 14 / .94) 54%,transparent 82%)}
+  #sobre-mi .fija{position:relative;height:auto;padding-top:62vh;padding-bottom:5rem;justify-items:start}
+  #sobre-mi .fija::before{position:absolute;inset:0 0 -45vh;height:auto;background:linear-gradient(transparent 30vh,rgb(6 7 14 / .8) 58vh,rgb(6 7 14 / .94) 72vh,rgb(6 7 14 / .94) calc(100% - 45vh),transparent)} /* sección más alta que la pantalla: acompaña al texto y se apaga por los dos extremos */
   #sobre-mi .txt{width:100%;margin:0}
   .datos{grid-template-columns:1fr;gap:0}.datos dt{margin-top:.7rem}
   #contacto{padding-top:40vh;padding-bottom:5rem}
-  #contacto::before{background:linear-gradient(0deg,rgb(6 7 14 / .95) 66%,transparent 84%)}
+  #contacto::before{bottom:-50vh;background:linear-gradient(0deg,transparent,rgb(6 7 14 / .95) 50vh,rgb(6 7 14 / .95) 76%,transparent 89%)}
   #contacto .col{width:100%}
   form{grid-template-columns:1fr}
   .pie{padding-top:56vh}
@@ -328,7 +342,7 @@ body:has(#vpick[open]) :is(.cab,.mapa,main,.pie){opacity:0}
 }
 @media (max-height:700px) and (min-width:821px){.fila{padding:.4rem 0}.fila b{font-size:1.3rem}h1{font-size:clamp(2.4rem,9.4vh,4.4rem)}.lead{margin-top:.8rem}#inicio .bts{margin-top:1rem}}
 /* el cielo es claro: una sombra suave detrás del texto lo mantiene legible */
-#inicio .fija::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none}
+#inicio .fija::before{z-index:-1}
 #inicio :is(h1,.lead,.disp){text-shadow:0 1px 14px rgb(4 8 18 / .75),0 0 2px rgb(4 8 18 / .5)}
 /* ---------- Barcelona en directo: tiempo y vuelo que pasa */
 .vivo{position:absolute;left:var(--lado);right:var(--lado);bottom:clamp(.7rem,1.9vh,1.4rem);display:flex;align-items:flex-end;gap:.4rem 2.6rem;font-size:.875rem;line-height:1.35;color:var(--luz-2);text-align:left;text-shadow:0 1px 10px #000}
@@ -356,7 +370,7 @@ body:has(#vpick[open]) :is(.cab,.mapa,main,.pie){opacity:0}
 .fu-ahora{font-size:.95rem;color:var(--luz);padding:.5rem 1.1rem;border-radius:99px;background:rgb(10 13 22 / .58);min-height:2.875rem;display:flex;align-items:center}.fu-ahora:empty{display:none}.fu-ahora b{font:600 1.7rem/1 var(--serif);color:var(--lampara);margin-right:.6rem;padding-bottom:.12em}
 .fu-pista{position:absolute;left:50%;bottom:8.4rem;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 2.5rem);text-align:center;font-size:.95rem;padding:.55rem 1.1rem;border-radius:99px;background:rgb(10 13 22 / .62);pointer-events:none;transition:opacity .6s}
 .fu-pista.ya{opacity:0}
-.fu-pie{position:absolute;left:0;right:0;bottom:0;padding:2.4rem 0 .9rem;background:linear-gradient(transparent,rgb(5 7 13 / .62));pointer-events:none}
+.fu-pie{position:absolute;left:0;right:0;bottom:0;padding:2.4rem 0 calc(.9rem + env(safe-area-max-inset-bottom,env(safe-area-inset-bottom,0px)));background:linear-gradient(transparent,rgb(5 7 13 / .62));pointer-events:none}
 .fu-sitios{display:flex;gap:.45rem;overflow-x:auto;padding:.3rem var(--lado) .55rem;scrollbar-width:none;pointer-events:auto;justify-content:safe center}
 .fu-sitios::-webkit-scrollbar{display:none}
 .fu-sitios button{flex:none;text-align:left;padding:.5rem .95rem;border-radius:12px;background:rgb(10 13 22 / .66);border:1px solid var(--linea);font-weight:500;font-size:.95rem;line-height:1.25;text-shadow:none;transition:background-color .2s,border-color .2s}
@@ -371,7 +385,7 @@ body:has(#vpick[open]) :is(.cab,.mapa,main,.pie){opacity:0}
 .vacia.mira #avion.on{opacity:1!important}.mira #avion span{padding:.3rem .7rem .35rem;border-radius:9px;background:rgb(10 13 22 / .62);text-shadow:none}
 .mirador{touch-action:none}.mirador .fu-cab{justify-content:space-between}
 .mirador .salida{margin:0}
-.mi-panel{position:absolute;left:50%;bottom:calc(1.4rem + var(--teclado,0px));width:min(56rem,100vw - 2*var(--lado));transform:translateX(-50%);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.8rem .7rem;padding:1.1rem 1.25rem 1rem;border-radius:24px;background:rgb(10 13 22 / .74);border:1px solid var(--linea);backdrop-filter:blur(16px);text-shadow:none;transition:bottom .2s}
+.mi-panel{position:absolute;left:50%;bottom:calc(1.4rem + max(var(--teclado,0px),env(safe-area-inset-bottom,0px)));width:min(56rem,100vw - 2*var(--lado));transform:translateX(-50%);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.8rem .7rem;padding:1.1rem 1.25rem 1rem;border-radius:24px;background:rgb(10 13 22 / .74);border:1px solid var(--linea);backdrop-filter:blur(16px);text-shadow:none;transition:bottom .2s}
 .mi-panel>*{grid-column:1/-1;margin:0}
 .mi-dice{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:1.9rem;max-width:none;font-size:1rem;color:var(--luz-2)}
 .mi-dice b{color:var(--luz);font-weight:600}.mi-dice i{font-style:normal;color:var(--lampara);font-variant-numeric:tabular-nums;margin-left:.3em}
@@ -406,7 +420,7 @@ body:has(#vpick[open]) :is(.cab,.mapa,main,.pie){opacity:0}
 .qr.con .qr-c{display:none}.qr.con b::before{content:"";display:inline-block;width:.55rem;height:.55rem;margin-right:.5rem;border-radius:50%;background:#6fe3a1}.qr.con{padding:.8rem 1.2rem!important}
 }
 .otra-epoca #avion.on,.otra-epoca.vacia.mira #avion.on{opacity:0!important}
-@media (max-width:820px){.mi-panel{width:calc(100vw - 1.2rem);bottom:calc(.6rem + var(--teclado,0px));padding:.85rem .9rem .8rem;gap:.65rem .5rem;border-radius:20px}.mi-dice{font-size:.95rem;line-height:1.35}.mi-fila{margin:0 -.9rem!important;padding:0 .9rem}.mi-pide input{padding:.5rem 1rem;font-size:1rem}.mi-panel .bt-c{padding-left:1.05rem;padding-right:1.05rem}.mi-nota{font-size:.75rem}.mirador .fu-cab{gap:.5rem;left:.6rem;right:.6rem}.mirador .fu-cab .bt{padding-left:.95rem;padding-right:.95rem;font-size:.95rem}}
+@media (max-width:820px){.mi-panel{width:calc(100vw - 1.2rem);bottom:calc(.6rem + max(var(--teclado,0px),env(safe-area-inset-bottom,0px)));padding:.85rem .9rem .8rem;gap:.65rem .5rem;border-radius:20px}.mi-dice{font-size:.95rem;line-height:1.35}.mi-fila{margin:0 -.9rem!important;padding:0 .9rem}.mi-pide input{padding:.5rem 1rem;font-size:1rem}.mi-panel .bt-c{padding-left:1.05rem;padding-right:1.05rem}.mi-nota{font-size:.75rem}.mirador .fu-cab{gap:.5rem;left:.6rem;right:.6rem}.mirador .fu-cab .bt{padding-left:.95rem;padding-right:.95rem;font-size:.95rem}}
 @media (max-width:1080px){.mirador>.mi-cielo{top:4.4rem;left:.6rem;right:.6rem;transform:none;width:max-content;max-width:calc(100vw - 1.2rem)}}
 @media (max-height:520px){.mi-nota{display:none}.mi-panel{padding:.7rem 1rem;gap:.5rem .6rem}.mi-pide input,.mi-panel .bt-c{min-height:2.6rem}}
 .fu-aviones{position:absolute;inset:0;overflow:hidden;pointer-events:none;font-size:.8125rem;line-height:1.3}
@@ -422,6 +436,54 @@ body:has(#vpick[open]) :is(.cab,.mapa,main,.pie){opacity:0}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.fija>*,.flota{transform:none}}
 h1,h2,h3,b,strong,.precio,.ticket .total,.pie .retro p,.nombre{font-variant-numeric:lining-nums}
 @media (prefers-reduced-transparency:reduce){.ficha{background:#0d0f17}}
+/* ---------- teléfono de pie: arriba el titular, en medio la ventana libre y abajo los botones; en lo demás, el aparato ocupa el hueco que deja el texto (lo mide medir()) */
+@media (max-width:820px) and (max-aspect-ratio:1/1){
+  .cab{padding-top:.8rem;padding-bottom:.6rem}
+  .cab::before{inset:0 0 -1rem;background:linear-gradient(rgb(5 6 10 / .82),rgb(5 6 10 / .2));backdrop-filter:blur(8px)}
+  #inicio{height:calc(var(--alto) + 14vh)}
+  #inicio .fija{display:flex;flex-direction:column;align-items:flex-start;padding:4.6rem var(--lado) max(1rem,env(safe-area-inset-bottom))}
+  #inicio .fija::before{background:linear-gradient(rgb(7 8 16 / .8) 0,rgb(7 8 16 / .68) calc(var(--alto)*.4),rgb(7 8 16 / .06) calc(var(--alto)*.52),rgb(7 8 16 / .1) calc(var(--alto)*.62),rgb(7 8 16 / .86) calc(var(--alto)*.84))}
+  h1{font-size:clamp(2.1rem,9.7vw,3.5rem);line-height:1}
+  .lead{margin-top:.8rem;font-size:1rem;line-height:1.45}
+  #inicio .bts{margin-top:auto;gap:.55rem;width:100%}
+  #inicio .bts .bt{flex:1 1 auto;padding-inline:clamp(.4rem,2.4vw,.8rem);font-size:.9375rem}
+  #inicio .trans{width:100%}
+  .salida{width:100%;margin-top:.55rem}
+  #inicio .vivo{align-self:stretch;margin-top:.75rem;padding:0;flex-direction:row;align-items:center;gap:.8rem}
+  .v-t{align-items:center}.v-t b{font-size:1.9rem}
+  .vivo .v-a{display:none}
+  .prod{height:200vh}
+  .prod .fija{grid-template-columns:1fr auto;column-gap:1rem;padding-bottom:max(1.3rem,env(safe-area-inset-bottom))}
+  .prod .fija>*{grid-column:1/-1}
+  .prod .nombre{grid-column:1;grid-row:1}
+  .prod .precio{grid-column:2;grid-row:1;align-self:end;justify-self:end;margin:0 0 .3rem;font-size:1.35rem}
+  .prod .cat,.prod .linea{margin-top:.45rem}
+  .prod .fija::before,#otros .fija::before{background:linear-gradient(transparent calc(var(--alto)*.36),rgb(6 7 12 / .55) calc(var(--alto)*.5),rgb(6 7 12 / .93) calc(var(--alto)*.62),rgb(6 7 12 / .96) var(--alto))}
+  .prod .nombre,#otros h2,#buscas h2{text-shadow:0 2px 18px rgb(6 7 12 / .9)}
+  .pie{gap:1.5rem;padding-bottom:max(1.4rem,env(safe-area-inset-bottom))}
+  .pie .retro p{font-size:1.75rem;margin-bottom:.9rem}
+}
+/* ---------- con el dedo */
+.gira .fila,.gira .fila span{transition:none} /* al girar, la lista cambia de forma de golpe: si no, el sitio se calcula con el alto viejo */
+#contacto:focus-within .flota{opacity:1;transform:none}#contacto:focus-within::before{opacity:1} /* mientras se escribe, el formulario no se apaga */
+.mirador.escribe :is(.mi-nota,.mi-epoca){display:none} /* con el teclado abierto no cabe todo */
+@media (pointer:coarse){
+  .idiomas button,.fin .enl,.prod .enl,.mi-dice .enl{position:relative}
+  :is(.idiomas button,.fin .enl,.prod .enl,.mi-dice .enl)::after{content:"";position:absolute;inset:-.5rem -.1rem}
+  .mi-fila button{min-height:2.75rem}
+}
+@media (max-height:520px){
+  .cab.abierta .menu{margin-top:.4rem}.cab.abierta .menu a{font-size:1.6rem;padding:.45rem 0}
+  .pie{padding-top:4.4rem;gap:1rem}.pie .retro p{font-size:1.6rem;margin-bottom:.8rem}.pie .fin{max-width:46vw}
+  .cab,.fija,.velo,.fu-cab,.pie{padding-left:max(var(--lado),env(safe-area-inset-left));padding-right:max(var(--lado),env(safe-area-inset-right))}
+}
+/* teléfono tumbado: la composición del ordenador, más compacta */
+@media (max-height:520px) and (min-width:640px){
+  #inicio .fija{padding-top:4.1rem;padding-bottom:.8rem}h1{font-size:clamp(1.8rem,8.4vh,2.3rem)}.lead{margin-top:.5rem;font-size:.95rem;line-height:1.4}#inicio .bts{margin-top:.7rem;gap:.45rem .6rem}.salida{margin-top:.5rem}
+  .bt{min-height:2.6rem;padding:.4rem 1.1rem;font-size:.95rem}
+  .prod .fija{padding-top:3.9rem;padding-bottom:.9rem}.prod .fija>*{max-width:min(31rem,43vw)}.prod .nombre{font-size:2.2rem}.prod .cat{margin-top:.3rem}.prod .linea{font-size:.97rem;line-height:1.42}.precio{font-size:1.35rem;margin-top:.6rem}.prod .bts{margin-top:.6rem;gap:.4rem .8rem}
+  #otros .fija{padding-top:3.9rem;padding-bottom:.8rem}#otros h2{font-size:2rem}#otros .hint{display:none}.lista{margin-top:.5rem}.fila{padding:.24rem 0}.fila b{font-size:1.15rem}.fila.on span{grid-template-rows:0fr}
+}
 </style>
 </head>
 <body>
@@ -463,7 +525,7 @@ h1,h2,h3,b,strong,.precio,.ticket .total,.pie .retro p,.nombre{font-variant-nume
   <div class="fu-aviones" id="fu-aviones" aria-hidden="true"></div>
   <div class="fu-ficha" id="fu-ficha" role="status"></div>
   <div class="fu-cab">
-    <button class="bt bt-v" id="fu-volver" type="button" data-i18n="out.back">Volver al escritorio</button>
+    <button class="bt bt-v" id="fu-volver" type="button" data-i18n="out.win">Volver a la ventana</button>
     <p class="fu-ahora" id="fu-ahora"></p>
   </div>
   <p class="fu-pista" id="fu-pista"></p>
@@ -668,8 +730,8 @@ h1,h2,h3,b,strong,.precio,.ticket .total,.pie .retro p,.nombre{font-variant-nume
     <h2 id="vp-t" data-i18n="vp.title">¿Cómo quieres verlo?</h2>
     <p data-i18n="vp.text">Es el mismo portafolio con dos diseños. Puedes cambiar cuando quieras.</p>
     <div class="opc">
-      <button class="vp-opt" type="button" data-choose="interactivo"><img src="img/mini-interactiva.webp" alt="" width="640" height="400"><b data-i18n="vp.inter">Diseño interactivo</b><small data-i18n="vp.inter.d">Mi escritorio en 3D ante Barcelona, con el tiempo que hace ahora</small></button>
-      <button class="vp-opt" type="button" data-choose="estatico"><img src="img/mini-estatica.webp" alt="" width="640" height="400"><b data-i18n="vp.static">Diseño estático</b><small data-i18n="vp.static.d">Una sola página, sin 3D y más ligera</small></button>
+      <button class="vp-opt" type="button" data-choose="interactivo"><img loading="lazy" src="img/mini-interactiva.webp" alt="" width="640" height="400"><b data-i18n="vp.inter">Diseño interactivo</b><small data-i18n="vp.inter.d">Mi escritorio en 3D ante Barcelona, con el tiempo que hace ahora</small></button>
+      <button class="vp-opt" type="button" data-choose="estatico"><img loading="lazy" src="img/mini-estatica.webp" alt="" width="640" height="400"><b data-i18n="vp.static">Diseño estático</b><small data-i18n="vp.static.d">Una sola página, sin 3D y más ligera</small></button>
     </div>
     <label class="recordar"><input type="checkbox" id="vp-remember"><span data-i18n="vp.remember">Recordar mi elección</span></label>
   </div>

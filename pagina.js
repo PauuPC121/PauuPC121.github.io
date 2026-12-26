@@ -51,20 +51,22 @@
     requestAnimationFrame(medir);
   }
   $$('[data-lang]').forEach(function (b) {
-    b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); try { localStorage.setItem('lang', lang); if (new URLSearchParams(location.search).has('lang')) { var u = new URL(location.href); u.searchParams.set('lang', lang); history.replaceState(null, '', u.pathname + u.search + u.hash); } } catch (e) {} track('lang-' + lang + '-manual'); aplicaIdioma(); });
+    b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); try { localStorage.setItem('lang', lang); if (new URLSearchParams(location.search).has('lang')) { var u = new URL(location.href); u.searchParams.set('lang', lang); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {} track('lang-' + lang + '-manual'); aplicaIdioma(); });
   });
 
   /* ---------- otros proyectos: cada fila enciende su aparato */
-  var ioLista = null;
+  var ioLista = null, APILADA = '(max-width:639px),(max-width:820px) and (max-aspect-ratio:1/1)'; // la misma condición que en el CSS: de pie, texto debajo y proyectos en carrusel
   function enciende(k) {
     activo = k; $$('#plist .fila').forEach(function (f) { f.classList.toggle('on', f.getAttribute('data-ficha') === k); });
+    $$('#puntos i').forEach(function (d, i) { d.classList.toggle('on', $$('#plist .fila')[i].getAttribute('data-ficha') === k); });
     aplicaFoco();
   }
   // el aparato solo cambia mientras se ve la lista (o hay una ficha abierta); en el resto del recorrido manda el scroll
   var donde = 'intro', foco = null;
   function aplicaFoco() { var f = activo && (donde === 'otros' || ficha.open) ? activo : null; if (E && f !== foco) { foco = f; E.enfocar(f); } }
   function ataLista() {
-    var ul = $('#plist'), estrecha = matchMedia('(max-width:820px)').matches; if (ioLista) ioLista.disconnect();
+    var ul = $('#plist'), estrecha = matchMedia(APILADA).matches; if (ioLista) ioLista.disconnect();
+    var pt = $('#puntos'); if (!pt) { pt = document.createElement('div'); pt.id = 'puntos'; pt.setAttribute('aria-hidden', 'true'); ul.after(pt); } pt.innerHTML = $$('.fila', ul).map(function () { return '<i></i>'; }).join('');
     $$('.fila', ul).forEach(function (f) {
       var k = f.getAttribute('data-ficha');
       f.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') enciende(k); });
@@ -76,6 +78,12 @@
     } else if (activo) enciende(activo);
   }
   $('#plist').addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && !ficha.open) enciende(null); });
+
+  /* ---------- el botón Atrás cierra lo que haya abierto (ficha, menú, ventana, ciudad) en vez de salir de la web */
+  function apunta(que) { var o = {}; o[que] = 1; try { history.pushState(o, ''); } catch (e) {} }
+  function en(que) { return !!(history.state && history.state[que]); }
+  function salta(que, a) { if (en(que)) history.replaceState(null, '', a); } // un enlace desde lo que está abierto ocupa su sitio en el historial
+  addEventListener('popstate', function () { if (ficha.open) ficha.close(); else if (cab.classList.contains('abierta')) menu(false); else entra(); });
 
   /* ---------- ficha de proyecto */
   var ficha = $('#ficha'), abierta = '';
@@ -92,22 +100,23 @@
     $('#f-nota').textContent = p.internal ? t('modal.internal') : ''; $('#f-pedir').hidden = !!(p.live || p.internal);
     ficha.querySelector('.rollo').scrollTop = 0;
   }
-  function abreFicha(k) { llenaFicha(k); track('project-' + k); if (OTROS.indexOf(k) > -1) enciende(k); if (!ficha.open) ficha.showModal(); aplicaFoco(); }
+  function abreFicha(k) { llenaFicha(k); track('project-' + k); if (OTROS.indexOf(k) > -1) enciende(k); if (!ficha.open) { ficha.showModal(); apunta('ficha'); } aplicaFoco(); }
   function pasa(d) { abreFicha(TODOS[(TODOS.indexOf(abierta) + d + TODOS.length) % TODOS.length]); }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-ficha]'); if (b) abreFicha(b.getAttribute('data-ficha')); });
   $('#f-ant').addEventListener('click', function () { pasa(-1); }); $('#f-sig').addEventListener('click', function () { pasa(1); });
   $('#f-cerrar').addEventListener('click', function () { ficha.close(); });
   ficha.addEventListener('click', function (e) { if (e.target === ficha) ficha.close(); });
-  ficha.addEventListener('close', function () { var l = $('#plist'); if (activo && !l.matches(':hover') && !l.querySelector(':focus-visible') && !matchMedia('(max-width:820px)').matches) enciende(null); aplicaFoco(); }); // al cerrar con el ratón fuera de la lista, la cámara vuelve
+  ficha.addEventListener('close', function () { if (en('ficha')) history.back(); var l = $('#plist'); if (activo && !l.matches(':hover') && !l.querySelector(':focus-visible') && !matchMedia(APILADA).matches) enciende(null); aplicaFoco(); }); // al cerrar con el ratón fuera de la lista, la cámara vuelve
   ficha.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') pasa(1); else if (e.key === 'ArrowLeft') pasa(-1); });
-  $('#f-pedir').addEventListener('click', function () { $('#cf-reason').value = 'producto'; escribe(); ficha.close(); });
+  $('#f-pedir').addEventListener('click', function () { $('#cf-reason').value = 'producto'; escribe(); salta('ficha', '#contacto'); ficha.close(); });
 
   /* ---------- menú en pantallas pequeñas */
   var cab = $('#cab'), bm = $('#menu-toggle');
   function menu(v) { cab.classList.toggle('abierta', v); bm.setAttribute('aria-expanded', v ? 'true' : 'false'); bm.textContent = v ? t('modal.close') : t('nav.menu'); document.body.style.overflow = v ? 'hidden' : ''; }
-  bm.addEventListener('click', function () { menu(!cab.classList.contains('abierta')); });
-  $$('#menu a, .marca').forEach(function (a) { a.addEventListener('click', function () { menu(false); }); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cab.classList.contains('abierta')) { menu(false); bm.focus(); } });
+  function cierraMenu() { menu(false); if (en('menu')) history.back(); }
+  bm.addEventListener('click', function () { if (cab.classList.contains('abierta')) return cierraMenu(); menu(true); apunta('menu'); });
+  $$('#menu a, .marca').forEach(function (a) { a.addEventListener('click', function () { salta('menu', a.getAttribute('href')); menu(false); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cab.classList.contains('abierta')) { cierraMenu(); bm.focus(); } });
 
   /* ---------- contacto: lo que se escribe aparece en el portátil */
   var form = $('#contact-form'), estado = $('#cf-status'), enviar = $('#cf-submit'), motivo = $('#cf-reason');
@@ -129,18 +138,21 @@
 
   /* ---------- scroll: en qué parada está el visitante */
   var paradas = $$('[data-parada]').map(function (el) { return { id: el.getAttribute('data-parada'), el: el, caja: el.classList.contains('velo') ? el : el.querySelector('.fija') }; });
-  var enlaces = $$('#menu a').map(function (a) { return { a: a, el: $(a.getAttribute('href')) }; }), mapa = $$('#mapa a'), vh = innerHeight;
-  function medir() {
-    vh = innerHeight; var max = raiz.scrollHeight - vh;
+  var enlaces = $$('#menu a').map(function (a) { return { a: a, el: $(a.getAttribute('href')) }; }), mapa = $$('#mapa a'), vh = innerHeight, tactil = matchMedia('(pointer:coarse)');
+  function medir() { ancho = innerWidth;
+    vh = tactil.matches ? $('#escena').offsetHeight || innerHeight : innerHeight; var max = raiz.scrollHeight - vh;
     paradas.forEach(function (p, i) {
       var r = p.el.getBoundingClientRect(); p.ini = i ? r.top + scrollY - vh * .10 : 0; p.fin = i === paradas.length - 1 ? max : Math.max(p.ini, r.bottom + scrollY - vh * .90);
       if (i === paradas.length - 1) p.ini = Math.min(p.ini, max - 1);
     });
+    enlaces.forEach(function (x) { x.y = x.el.getBoundingClientRect().top + scrollY; });
+    if (E && E.hueco) { var h = {}, a = Math.min(cab.offsetHeight, 74) + 6, T = { vekral: '.nombre', promptnow: '.nombre', cvclick: '.nombre', otros: 'h2', experiencia: 'h2', pie: '.retro' };
+      paradas.forEach(function (p) { if (!T[p.id]) return; var y = p.el.querySelector(T[p.id]).offsetTop; if (p.id === 'pie') y -= Math.max(0, p.el.offsetHeight - vh); h[p.id] = [a, y - 8]; }); E.hueco(matchMedia(APILADA).matches ? h : null); }
     situa();
   }
   function s01(x) { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }
   var pendiente = false;
-  function situa() {
+  function situa() { guarda();
     pendiente = false; var y = scrollY, a = paradas[0], b = a, k = 0, pr = {}, i;
     for (i = 0; i < paradas.length; i++) {
       var p = paradas[i];
@@ -153,19 +165,28 @@
     paradas.forEach(function (p) { if (p.caja) { var v = p === a && p === b ? 1 : p === a ? 1 - s01(k * 2.1) : p === b ? s01((k - .5) * 2.1) : 0; if (p.v !== v) { p.v = v; p.caja.style.setProperty('--v', v.toFixed(3)); } } });
     var aqui = k < .5 ? a.id : b.id;
     if (E) E.situa(a.id, b.id, k, pr);
-    if (aqui !== donde) { donde = aqui; if (donde !== 'otros' && activo && !ficha.open && !matchMedia('(max-width:820px)').matches) enciende(null); aplicaFoco(); }
+    if (aqui !== donde) { donde = aqui; if (donde !== 'otros' && activo && !ficha.open && !matchMedia(APILADA).matches) enciende(null); aplicaFoco(); }
     mapa.forEach(function (m) { m.getAttribute('data-ir') === aqui ? m.setAttribute('aria-current', 'true') : m.removeAttribute('aria-current'); });
-    var act = null; enlaces.forEach(function (x) { if (x.el.getBoundingClientRect().top < vh * .5) act = x.a; });
+    var act = null; enlaces.forEach(function (x) { if (x.y - y < vh * .5) act = x.a; });
     enlaces.forEach(function (x) { x.a === act ? x.a.setAttribute('aria-current', 'true') : x.a.removeAttribute('aria-current'); });
   }
   addEventListener('scroll', function () { if (!pendiente) { pendiente = true; requestAnimationFrame(situa); } }, { passive: true });
-  addEventListener('resize', medir); addEventListener('load', medir);
+  var ancla = null, ancho; /* lo pone medir(): al arrancar, el navegador del teléfono aún no sabe su ancho */ // al girar el teléfono todo cambia de alto: se apunta qué se estaba leyendo para volver ahí
+  function guarda() {
+    if (innerWidth !== ancho || X || M) return; var c = innerHeight / 2;
+    paradas.some(function (p) { var r = p.el.getBoundingClientRect(); if (r.top > c || r.bottom <= c) return false; ancla = { el: p.el, k: (c - r.top) / r.height }; return true; });
+  }
+  addEventListener('resize', function () {
+    if (innerWidth !== ancho) { ancho = innerWidth; raiz.classList.add('gira'); setTimeout(function () { raiz.classList.remove('gira'); }, 80); if (ancla) { var r = ancla.el.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + ancla.k * r.height - innerHeight / 2, behavior: 'instant' }); } }
+    medir();
+  });
+  addEventListener('load', medir);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(medir);
 
   /* ---------- ratón sobre el escritorio: paralaje y aparatos que se pueden pulsar */
   var DESTINO = { movil: 'vekral', monitor: 'promptnow', portatil: 'cvclick', tpv: 'experiencia', lector: 'experiencia', macbook: 'vekral', movil2: 'otros', crt: 'pie', neon0: 'cvclick', neon1: 'promptnow', neon2: 'vekral' };
   var VISTAS = { intro: 1, 'sobre-mi': 1 }; // desde estas paradas, pulsar la ventana acerca a ella
-  function libre(e) { return !e.target.closest('.fuera,a,button,input,select,textarea,label,.ticket,dialog') && !document.querySelector('dialog[open]'); }
+  function libre(e) { return !e.target.closest('.fuera,a,button,input,select,textarea,label,.ticket,dialog,h1,h2,h3,p,dl,li,.vivo') && !document.querySelector('dialog[open]'); }
   addEventListener('pointermove', function (e) {
     if (!E || e.pointerType !== 'mouse') return; E.raton(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1);
     if (X || M || saliendo) return; var ap = libre(e) ? E.aparatoEn(e.clientX, e.clientY) : null; document.body.classList.toggle('apunta', !!DESTINO[ap] || (!ap && libre(e) && porVentana(e)));
@@ -270,8 +291,9 @@
     l.forEach(function (q, i) { var c = fAv.children[i], x = esc(V.nombre(q.v.dato, null)) + '<small>' + esc(V.num(Math.round(q.v.d / 1000), lang) + ' km, ' + V.num(Math.round(q.v.alt / 50) * 50, lang) + ' m') + '</small>'; if (c._x !== x) c.innerHTML = c._x = x; c.style.transform = 'translate(' + (q.s.x + 14).toFixed(1) + 'px,' + (q.s.y - 40).toFixed(1) + 'px)'; });
   }
   function dentro(v) { [$('#cab'), $('#mapa'), $('#top'), $('footer')].forEach(function (e) { if (e) e.inert = !v; }); raiz.classList.toggle('vacia', !v); }
+  var volviendo = false;
   function sal() {
-    if (!E || !E.salir || saliendo || X) return; saliendo = true; track('city-open'); var tx = $('#salir-t'), n = -1; bSalir.setAttribute('aria-busy', 'true'); if (fx.getAttribute('aria-checked') !== 'true') fx.click();
+    if (!E || !E.salir || saliendo || volviendo || X) return; saliendo = true; track('city-open'); var tx = $('#salir-t'), n = -1; bSalir.setAttribute('aria-busy', 'true'); if (fx.getAttribute('aria-checked') !== 'true') fx.click();
     var pon = function (k) { var m = Math.round(k * 100); if (m !== n) { n = m; tx.textContent = V.texto(lang, 'out.load', { n: m }); if (m >= 100) mi.classList.remove('on'); } }; pon(0);
     E.salir(pon).then(function (x) {
       X = x; mi.hidden = true; pintaFuera(); marcaSitio('sagrada'); fu.hidden = false; pista.classList.remove('ya'); requestAnimationFrame(function () { fu.classList.add('on'); }); mano.focus({ preventScroll: true }); rotulosFuera(); try { history.pushState({ fuera: 1 }, ''); } catch (e) {}
@@ -279,10 +301,10 @@
   }
   function entra() {
     if (!X) return M && cierra(); cancelAnimationFrame(cuadroF); desmarca(); X.mandos.suelta(); X = null; fu.classList.remove('on'); setTimeout(function () { fu.hidden = true; }, 600);
-    E.volver().then(function () { if (!M) return dentro(true); mi.hidden = false; requestAnimationFrame(function () { mi.classList.add('on'); }); bSalir.focus({ preventScroll: true }); });
+    volviendo = true; E.volver(function () { if (!M) return; mi.hidden = false; requestAnimationFrame(function () { mi.classList.add('on'); }); bSalir.focus({ preventScroll: true }); }).then(function () { volviendo = false; if (!M) dentro(true); });
   }
   function vuelve() { if (history.state && history.state.fuera) history.back(); else entra(); }
-  addEventListener('popstate', entra); bSalir.addEventListener('click', sal); $('#fu-volver').addEventListener('click', vuelve);
+  bSalir.addEventListener('click', sal); $('#fu-volver').addEventListener('click', vuelve);
   $('#fu-sitios').addEventListener('click', function (e) { var b = e.target.closest('[data-sitio]'); if (!b || !X) return; var k = b.getAttribute('data-sitio'), s = E.sitios[k]; tocado(); desmarca(); marcaSitio(k); track('city-' + k); X.est.girando = false; X.vuela({ x: s[0], y: s[1], z: s[2], d: s[3] * (innerWidth < innerHeight ? 1.35 : 1), az: s[4], el: s[5] }, 3.6, function () { if (X) X.est.girando = !reducido; }); });
   (function () { // un dedo o el ratón giran; dos dedos, o el botón derecho, desplazan; rueda y pellizco acercan
     var P = {}, n = 0, mov = 0, t0 = 0, ult = 0, sep = 0, cx = 0, cy = 0;
@@ -346,7 +368,7 @@
     var c = {}, w = null; if (SORPRESAS[i][0] > 0) { pideA.value = ''; return ponEpoca(SORPRESAS[i][0], SORPRESAS[i][1]); } SORPRESAS[i].forEach(function (k) { if (CIELOS.indexOf(k) > 0) w = k; else c[k] = 1; }); puestoP = { tiempo: w, cambios: c, epoca: null }; pideA.value = '';
     var NOM = { despejado: 'sol' }, l = Object.keys(c).concat(w).map(function (k) { return '<b>' + esc(nombreDe(NOM[k] || k)) + '</b>'; }); respuesta = null; pintaDice(); dice.innerHTML = lista(l).replace(/^<b>(.)/, function (m, x) { return '<b>' + x.toUpperCase(); }) + '.'; cuenta(); aplicaP();
   }
-  function teclado() { var v = window.visualViewport; mi.style.setProperty('--teclado', (v && M ? Math.max(0, innerHeight - v.height - v.offsetTop) : 0).toFixed(0) + 'px'); }
+  function teclado() { var v = window.visualViewport, k = v && M && v.scale < 1.05 ? innerHeight - v.height - v.offsetTop : 0; mi.classList.toggle('escribe', k > 80); mi.style.setProperty('--teclado', (k > 80 ? k : 0).toFixed(0) + 'px'); } // menos de 80 px no es un teclado: es un resto que Safari deja al cerrarlo
   function mira() {
     if (!E || !E.mirar || M || X || saliendo) return; M = true; track('window-open'); if (fx.getAttribute('aria-checked') !== 'true') fx.click();
     E.mirar(true); dentro(false); raiz.classList.add('mira'); pintaDice(); mi.hidden = false; requestAnimationFrame(function () { mi.classList.add('on'); });
@@ -424,16 +446,26 @@
   function destapa() { raiz.classList.remove('sale', 'viaje'); }
   function sin3d() { bMira.hidden = true; caja3d.classList.add('sin3d'); fx.hidden = true; destapa(); }
   if (raiz.classList.contains('sale')) setTimeout(function () { if (!E) destapa(); }, 7000); // si la escena tarda, se entra como siempre
+  // si el sistema le quita la gráfica a la página (pasa en teléfonos al volver de otra aplicación), se monta otra vez con un lienzo nuevo cuando se vuelva a ver
+  var caidas = 0;
+  function otraVez() {
+    var va = function () { if (document.hidden) return; document.removeEventListener('visibilitychange', va); setTimeout(function () { var c = caja3d.querySelector('canvas'), n = c.cloneNode(false); n.removeAttribute('style'); c.replaceWith(n); fx.hidden = false; caja3d.classList.remove('sin3d'); raiz.classList.add('encendida'); encendida = true; monta(); }, 1200); };
+    document.addEventListener('visibilitychange', va); va();
+  }
   function carga() {
-    var s = document.createElement('script'); s.src = 'escena.js'; s.onerror = sin3d;
-    s.onload = function () {
-      window.Escena.crear({ lienzo: caja3d.querySelector('canvas'), reducido: reducido, textos: textosEscena, directo: function () { return V && V.datos; }, desde: donde || 'intro', alFallar: function () { E = null; bMira.hidden = true; if (M) cierra(); if (X) { X = null; cancelAnimationFrame(cuadroF); fu.hidden = true; fu.classList.remove('on'); } dentro(true); cancelAnimationFrame(fotog); avi.classList.remove('on'); caja3d.classList.remove('viva'); sin3d(); } }).then(function (api) {
-        if (!api) return sin3d();
-        E = api; window.__escena = api; bMira.hidden = !api.mirar; E.idioma(lang); daDatos(); if (V && V.hayVuelos && !reducido) sigueAvion(); escribe(); caja3d.classList.add('viva'); medir(); aplicaFoco(); if (elegido) empieza(); abreSala(); if (location.hash === '#ventana') { history.replaceState(null, '', location.pathname + location.search); mira(); }
-        if (raiz.classList.contains('sale')) E.salirCRT(function () { raiz.classList.remove('viaje'); }, 2.4).then(function () { raiz.classList.remove('sale'); });
-      }).catch(function (e) { console.error(e); sin3d(); });
-    };
-    document.body.appendChild(s);
+    adelanta(); var s = document.createElement('script'); s.src = 'escena.js'; s.onerror = sin3d; s.onload = monta; document.body.appendChild(s);
+  }
+  function adelanta() { // lo que la escena va a pedir seguro, a la vez que su código
+    if (!(innerWidth / innerHeight < .6)) return; var L = ['malla.gz', 'oficina-m/oficina.json', 'ciudad-m/ciudad.json', 'ciudad-m/cielo.avif', 'ciudad-m/sol.avif', 'ciudad-m/mascaras.avif', 'ciudad-m/dist.avif', 'ciudad-m/coches.bin']; if (donde === 'intro') L = L.concat(['oficina-m/intro_alfa.avif', 'oficina-m/intro_cielo.avif', 'oficina-m/intro_sol.avif', 'oficina-m/intro_pantalla.avif', 'oficina-m/intro_neon.avif']);
+    L.forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = 'capas/' + f; document.head.appendChild(l); });
+  }
+  function monta() {
+    window.Escena.crear({ lienzo: caja3d.querySelector('canvas'), reducido: reducido, textos: textosEscena, directo: function () { return V && V.datos; }, desde: donde || 'intro', alFallar: function (porque) { E = null; if (porque === 'perdido' && caidas++ < 2) otraVez(); bMira.hidden = true; if (M) cierra(); if (X) { X = null; cancelAnimationFrame(cuadroF); fu.hidden = true; fu.classList.remove('on'); } dentro(true); cancelAnimationFrame(fotog); avi.classList.remove('on'); caja3d.classList.remove('viva'); sin3d(); } }).then(function (api) {
+      if (!api) return sin3d();
+      E = api; window.__escena = api; bMira.hidden = !api.mirar; E.idioma(lang); daDatos(); if (V && V.hayVuelos && !reducido) sigueAvion(); escribe(); caja3d.classList.add('viva'); medir(); aplicaFoco(); if (elegido) empieza(); abreSala(); if (location.hash === '#ventana') { history.replaceState(null, '', location.pathname + location.search); mira(); }
+      if (caidas && (puestoP.tiempo || puestoP.epoca || Object.keys(puestoP.cambios).length)) aplicaP(); // se había caído: vuelve con el tiempo y la época que tenía
+      if (raiz.classList.contains('sale')) E.salirCRT(function () { raiz.classList.remove('viaje'); }, 2.4).then(function () { raiz.classList.remove('sale'); });
+    }).catch(function (e) { console.error(e); sin3d(); });
   }
   if (navigator.connection && navigator.connection.saveData) sin3d();   // ahorro de datos: se queda la imagen fija
   else if (document.readyState === 'complete') setTimeout(carga, 60); else addEventListener('load', function () { setTimeout(carga, 60); });

@@ -819,7 +819,9 @@ button.pill.active .count{opacity:.78}
 .contact-form button[disabled]{opacity:.6;cursor:wait}
 @media (max-width:640px){ .cf-row{grid-template-columns:1fr} }
 @media (max-width:980px){ .about{grid-template-columns:1fr} }
-@media (max-width:640px){ .lang-switch button{padding:4px 5px} }
+@media (max-width:640px){ .lang-switch button{padding:4px 5px} .contact-form input,.contact-form textarea,.contact-form select{font-size:16px} }
+.contact-form input,.contact-form textarea,.contact-form select{scroll-margin-top:110px}
+@media (pointer:coarse){ .lang-switch button{position:relative;min-width:28px;height:26px} .lang-switch button::after{content:"";position:absolute;inset:-9px 0} .icon-round{width:42px;height:42px} [data-i18n="modal.hint"]{display:none} }
 
 /* v3 — simplified layout */
 .preview.shot{padding:0;background:#0b0b0b}
@@ -1316,15 +1318,17 @@ button.pill.active .count{opacity:.78}
     if (!PROJECTS[key]) return;
     if (trigger) lastTrigger = trigger;
     activeKey = key; fillModal(key); track('project-' + key);
-    if (modal.hidden) { modal.hidden = false; requestAnimationFrame(function () { modal.classList.add('open'); }); document.body.classList.add('modal-open'); mClose.focus(); }
+    if (modal.hidden) { modal.hidden = false; requestAnimationFrame(function () { modal.classList.add('open'); }); document.body.classList.add('modal-open'); mClose.focus(); try { history.pushState({ ficha: 1 }, ''); } catch (e) {} }
   }
   function stepProject(d) { var i = KEYS.indexOf(activeKey); if (i > -1) openProject(KEYS[(i + d + KEYS.length) % KEYS.length]); }
-  function closeProject() {
-    if (modal.hidden) return;
+  function closeProject(porHistorial) {
+    if (!modal.classList.contains('open')) return;
     modal.classList.remove('open'); document.body.classList.remove('modal-open');
     setTimeout(function () { modal.hidden = true; }, 220);
-    if (lastTrigger && lastTrigger.focus) lastTrigger.focus();
+    if (lastTrigger && lastTrigger.focus) lastTrigger.focus({ preventScroll: true });
+    if (porHistorial !== true && history.state && history.state.ficha) history.back();
   }
+  addEventListener('popstate', function () { closeProject(true); }); // el botón Atrás cierra la ficha en vez de salir de la web
   $all('.proj[data-project]').forEach(function (el) {
     el.addEventListener('click', function () { openProject(el.getAttribute('data-project'), el); });
     el.addEventListener('keydown', function (e) { if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openProject(el.getAttribute('data-project'), el); } });
@@ -1335,7 +1339,7 @@ button.pill.active .count{opacity:.78}
   document.getElementById('modal-next').addEventListener('click', function () { stepProject(1); });
   mClose.addEventListener('click', closeProject);
   modal.addEventListener('click', function (e) { if (e.target === modal) closeProject(); });
-  mPrivate.addEventListener('click', function () { document.getElementById('cf-reason').value = 'producto'; closeProject(); location.hash = '#contacto'; });
+  mPrivate.addEventListener('click', function () { document.getElementById('cf-reason').value = 'producto'; if (history.state && history.state.ficha) history.replaceState(null, '', '#contacto'); closeProject(true); document.getElementById('contacto').scrollIntoView(); });
 
   var menuToggle = document.getElementById('menu-toggle'), drawer = document.getElementById('mobile-drawer');
   function closeDrawer() { drawer.classList.remove('open'); menuToggle.setAttribute('aria-expanded', 'false'); }
@@ -1371,7 +1375,7 @@ button.pill.active .count{opacity:.78}
 
   function applyLang() { applyStatic(); renderList(); if (!modal.hidden && activeKey) fillModal(activeKey); }
   $all('.lang-switch button').forEach(function (b) {
-    b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); try { localStorage.setItem('lang', lang); if (new URLSearchParams(location.search).has('lang')) { var u = new URL(location.href); u.searchParams.set('lang', lang); history.replaceState(null, '', u.pathname + u.search + u.hash); } } catch (e) {} track('lang-' + lang + '-manual'); applyLang(); });
+    b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); try { localStorage.setItem('lang', lang); if (new URLSearchParams(location.search).has('lang')) { var u = new URL(location.href); u.searchParams.set('lang', lang); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {} track('lang-' + lang + '-manual'); applyLang(); });
   });
   lang = PF.detectLang(); applyLang();
   setTimeout(function () { track('lang-' + lang); }, 1500);

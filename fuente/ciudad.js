@@ -295,7 +295,7 @@ export async function creaCiudad({ R, baja, carpeta, calidad = 1 }) {
   const rt = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, samples: 4 }), vr = new THREE.Matrix4(), rot = new THREE.Matrix4(), pr = new THREE.Matrix4(), tam = new THREE.Vector2();
   esc.matrixAutoUpdate = false; let puesto = null, bordes = 4; // la vista va en la misma escena que coches y aviones: una sola pasada
   return {
-    est, u, rt, rev, aviones, tiempo, vuelos, mira, get aire() { return u; },
+    est, u, rt, rev, aviones, tiempo, vuelos, mira, luz0: () => luz(0), compila: () => [mNubes, mFuera, esc].map((m) => R.compileAsync(m, m === esc ? camN : camO)), get aire() { return u; },
     async lista() { // espera a tener la primera vuelta de nubes
       luz(0); await new Promise((r) => setTimeout(r)); copiaNubes(); u.n0.value = u.n1.value = rn[1].texture; ciclo = 0; while (ciclo < trozos) { nubes(0, 10); await new Promise((r) => setTimeout(r)); } nubes(0, 0);
     },

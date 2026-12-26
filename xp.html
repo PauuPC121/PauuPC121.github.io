@@ -198,7 +198,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #6f9bea;outline-offset
 .vuelos{width:100%;border-collapse:collapse;font-size:12.5px}.vuelos th{text-align:left;font-weight:normal;background:#ebeadb;border:1px solid;border-color:#fff #c5c2b2 #c5c2b2 #fff;padding:3px 6px}
 .vuelos td{padding:4px 6px;border-bottom:1px solid #eceadf;vertical-align:top;font-variant-numeric:tabular-nums}.vuelos small{display:block;color:#4a4a4a;font-size:12px}.vuelos th+th,.vuelos td+td{text-align:right;white-space:nowrap}
 .tray .temp{min-width:34px;font-weight:bold;color:#fff}
-@media (max-width:760px){.vivo{grid-template-columns:1fr}.radar{max-width:300px;margin:auto}}
+@media (max-width:760px),(max-height:520px) and (pointer:coarse){.vivo{grid-template-columns:1fr}.radar{max-width:300px;margin:auto}}
 
 /* arranque */
 #boot{position:fixed;inset:0;z-index:4500;background:#000;color:#fff;display:grid;place-content:center;justify-items:center;gap:26px;cursor:pointer;transition:opacity .45s}
@@ -214,7 +214,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #6f9bea;outline-offset
 .sale .fondo{inset:0}
 
 /* pantallas pequeñas: ventanas apiladas */
-@media (max-width:760px){
+@media (max-width:760px),(max-height:520px) and (pointer:coarse){
   body{overflow:auto;font-size:15px}
   .desktop{position:relative;inset:auto;padding:12px 9px 56px;display:flex;flex-direction:column;gap:14px}
   .icons{position:static;grid-template-columns:repeat(4,1fr);gap:6px 0;order:-1}
@@ -232,6 +232,10 @@ input:focus,textarea:focus,select:focus{outline:2px solid #6f9bea;outline-offset
   .task{flex:0 1 44px;padding:0 6px;justify-content:center}.task span{display:none}
   .start{padding-right:15px;font-size:18px}
   .tray{padding:0 7px;gap:3px}
+  .tasks{overflow-x:auto;scrollbar-width:none}.task{flex-shrink:0}
+  .menu{max-height:calc(100dvh - 36px - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}
+  .tray button{position:relative;min-width:30px}.tray button::after{content:"";position:absolute;inset:-6px 0}
+  .xb{width:36px;height:32px}.xb.min::before{left:10px;bottom:9px}.xb.close::before,.xb.close::after{left:16px;top:8px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -388,7 +392,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #6f9bea;outline-offset
 (function () {
   'use strict';
   var PF = window.PF, CONFIG = PF.CONFIG, PROJECTS = PF.PROJECTS, STR = PF.STR, lang = PF.detectLang();
-  var reducido = matchMedia('(prefers-reduced-motion: reduce)').matches, movil = matchMedia('(max-width: 760px)');
+  var reducido = matchMedia('(prefers-reduced-motion: reduce)').matches, movil = matchMedia('(max-width:760px),(max-height:520px) and (pointer:coarse)');
   function $(s) { return document.querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 
@@ -491,7 +495,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #6f9bea;outline-offset
     var antes = !w.hidden, b = boton(id);
     if (!b) {
       b = document.createElement('button'); b.className = 'task'; b.setAttribute('data-win', id); b.innerHTML = '<i class="ic"></i><span></span>';
-      b.addEventListener('click', function () { if (w.hidden) restaura(id); else if (activa === id) minimiza(id); else enfoca(id); }); tareas.appendChild(b);
+      b.addEventListener('click', function () { var y = w.getBoundingClientRect().top, lejos = movil.matches && (y < -60 || y > innerHeight * .5); if (w.hidden) restaura(id); else if (activa === id && !lejos) minimiza(id); else { enfoca(id); if (lejos) w.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'start' }); } }); tareas.appendChild(b);
     }
     rotula(id); track('win-' + id);
     if (!movil.matches && !estado[id].colocada) {

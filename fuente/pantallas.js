@@ -7,11 +7,12 @@ const MONO = 'ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace';
 const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const suave = (x) => { x = lim(x); return x * x * (3 - 2 * x); };
 
+const LEE = !navigator.userAgentData; // en Chrome el lienzo vive en la gráfica y subirlo no cuesta; en los demás se deja como estaba
 export class Pantalla {
   constructor(w, h, aniso) {
     this.c = document.createElement('canvas');
     this.c.width = w; this.c.height = h; this.w = w; this.h = h;
-    this.x = this.c.getContext('2d', { willReadFrequently: true });
+    this.x = this.c.getContext('2d', { willReadFrequently: LEE });
     this.t = new CanvasTexture(this.c);
     this.t.colorSpace = SRGBColorSpace; this.t.flipY = false; this.t.anisotropy = aniso;
     this.t.minFilter = LinearMipmapLinearFilter; this.t.magFilter = LinearFilter;
