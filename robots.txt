@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /mando.html
+Disallow: /fuente/
+
+Sitemap: https://pauupc121.github.io/sitemap.xml

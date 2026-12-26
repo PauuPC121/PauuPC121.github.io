@@ -355,6 +355,7 @@ window.PF = (function () {
 
   var LANGS = ["es", "ca", "en"];
   function detectLang() {
+    try { var q = new URLSearchParams(location.search).get("lang"); if (q && LANGS.indexOf(q) > -1) return q; } catch (e) {}
     try { var saved = localStorage.getItem("lang"); if (saved && LANGS.indexOf(saved) > -1) return saved; } catch (e) {}
     var prefs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || "es"];
     for (var i = 0; i < prefs.length; i++) {

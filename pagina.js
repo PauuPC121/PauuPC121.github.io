@@ -21,9 +21,16 @@
 
   /* ---------- textos */
   var OTROS = Object.keys(PROJECTS).filter(function (k) { return !PROJECTS[k].featured; }), TODOS = Object.keys(PROJECTS), activo = null;
+  var canEl = $('link[rel="canonical"]'), canBase = canEl ? canEl.href.split('?')[0] : '';
   function aplicaIdioma() {
     raiz.lang = lang; document.title = t('meta.title');
-    ['meta[name="description"]', 'meta[property="og:description"]'].forEach(function (s) { var m = $(s); if (m) m.content = t('meta.desc'); });
+    ['meta[property="og:title"]', 'meta[name="twitter:title"]'].forEach(function (s) { var m = $(s); if (m) m.content = t('meta.title'); });
+    ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]'].forEach(function (s) { var m = $(s); if (m) m.content = t('meta.desc'); });
+    var ol = $('meta[property="og:locale"]'); if (ol) ol.content = { es: 'es_ES', ca: 'ca_ES', en: 'en_GB' }[lang] || 'es_ES';
+    if (canBase) {
+      var ql = new URLSearchParams(location.search).get('lang'), cu = canBase + (PF.LANGS.indexOf(ql) > -1 ? '?lang=' + ql : '');
+      canEl.href = cu; var ou = $('meta[property="og:url"]'); if (ou) ou.content = cu;
+    }
     $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
     if (cab && cab.classList.contains('abierta')) bm.textContent = t('modal.close');
     $$('[data-i18n-attr]').forEach(function (el) { el.getAttribute('data-i18n-attr').split(';').forEach(function (p) { var kv = p.split(':'); el.setAttribute(kv[0], t(kv[1])); }); });
@@ -44,7 +51,7 @@
     requestAnimationFrame(medir);
   }
   $$('[data-lang]').forEach(function (b) {
-    b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); try { localStorage.setItem('lang', lang); } catch (e) {} track('lang-' + lang + '-manual'); aplicaIdioma(); });
+    b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); try { localStorage.setItem('lang', lang); if (new URLSearchParams(location.search).has('lang')) { var u = new URL(location.href); u.searchParams.set('lang', lang); history.replaceState(null, '', u.pathname + u.search + u.hash); } } catch (e) {} track('lang-' + lang + '-manual'); aplicaIdioma(); });
   });
 
   /* ---------- otros proyectos: cada fila enciende su aparato */
