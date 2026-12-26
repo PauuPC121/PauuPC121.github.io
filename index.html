@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('pv')==='estatico'&&!sessionStorage.getItem('pv-chosen'))location.replace('estatica.html');if(sessionStorage.getItem('desde-xp')){var d=document.documentElement;d.classList.add('encendida');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('sale','viaje');d.style.setProperty('--pagina','url(img/xp-fondo.webp)')}}}catch(e){}
+<script>document.documentElement.classList.add('js');try{if(location.hash!=='#ventana'&&localStorage.getItem('pv')==='estatico'&&!sessionStorage.getItem('pv-chosen'))location.replace('estatica.html');if(sessionStorage.getItem('desde-xp')){var d=document.documentElement;d.classList.add('encendida');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('sale','viaje');d.style.setProperty('--pagina','url(img/xp-fondo.webp)')}}}catch(e){}
 (function(){var l=document.createElement('link');l.rel='preload';l.as='image';l.href='img/escritorio'+(document.documentElement.classList.contains('encendida')?'':'-apagado')+(innerWidth/innerHeight<.75?'-m':'')+'.webp';document.head.appendChild(l)})()</script>
 <style>
 :root{
@@ -410,7 +410,7 @@ h1,h2,h3,b,strong,.precio,.ticket .total,.pie .retro p,.nombre{font-variant-nume
 </style>
 </head>
 <body>
-<a class="saltar" href="#proyectos" data-i18n="ui.skip">Saltar al contenido</a>
+<a class="saltar" href="#top" data-i18n="ui.skip">Saltar al contenido</a>
 <div id="escena" aria-hidden="true"><canvas></canvas></div>
 
 <header class="cab" id="cab">
@@ -431,7 +431,7 @@ h1,h2,h3,b,strong,.precio,.ticket .total,.pie .retro p,.nombre{font-variant-nume
   <button class="abrir" id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-i18n="nav.menu">Menú</button>
 </header>
 
-<nav class="mapa" id="mapa" data-i18n-attr="aria-label:intro.hint">
+<nav class="mapa" id="mapa" data-i18n-attr="aria-label:nav.map">
   <a href="#vekral" aria-label="Vekral" data-ir="vekral"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M11 18h2"/></svg></a>
   <a href="#promptnow" aria-label="PromptNow" data-ir="promptnow"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.6"/><circle cx="12" cy="8.200" r="2.500"/><circle cx="12" cy="15.600" r="2.500"/></svg></a>
   <a href="#cvclick" aria-label="CVclick" data-ir="cvclick"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="10" rx="1.400"/><path d="M2.500 18.500h19"/></svg></a>
@@ -463,7 +463,7 @@ h1,h2,h3,b,strong,.precio,.ticket .total,.pie .retro p,.nombre{font-variant-nume
     <button class="bt bt-v salida" id="salir" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V9h5v11M10 20V4h5v16M15 20v-8h4v8"/></svg><span id="salir-t" data-i18n="out.go">Recórrela en 3D</span></button>
   </div>
   <div class="mi-fila mi-cielo" id="mi-cielo" role="group" data-i18n-attr="aria-label:ia.sky"></div>
-  <aside class="qr" data-qr hidden><div class="qr-c"></div><p><b data-i18n="qr.t">Contrólala con el móvil</b><span data-i18n="qr.s">O escanea el código y hazlo con el móvil: el tiempo, la época o lo que le pidas a la IA.</span></p></aside>
+  <aside class="qr" data-qr hidden><div class="qr-c"></div><p><b data-i18n="qr.t">Contrólala con el móvil</b><span data-i18n="qr.s">Escanea el código y cambia desde ahí el tiempo o la época, o pídele algo a la IA.</span></p></aside>
   <form class="mi-panel" id="mi-panel" novalidate>
     <div class="mi-epoca" id="mi-epoca" role="group" data-i18n-attr="aria-label:ep.era" aria-label="Época"></div>
     <div class="mi-dice"><span id="mi-dice" role="status"></span><button class="enl" id="mi-real" type="button" data-i18n="ia.reset" hidden>Volver a la real</button></div>
@@ -477,13 +477,13 @@ h1,h2,h3,b,strong,.precio,.ticket .total,.pie .retro p,.nombre{font-variant-nume
   <section id="inicio" data-parada="intro">
     <div class="fija">
       <h1 data-i18n="intro.title">Hago productos de software enteros y los pongo en producción.</h1>
-      <p class="lead" data-i18n="intro.lead">Soy Pau, desarrollador full-stack en Barcelona. Tres productos propios publicados y tres años haciendo software para tiendas en una empresa.</p>
+      <p class="lead" data-i18n="intro.lead">Soy Pau, desarrollador full-stack en Barcelona. Tengo tres productos propios publicados y tres años de experiencia haciendo software para tiendas.</p>
       <div class="bts">
         <a class="bt bt-c" href="#proyectos" data-track="intro-products" data-i18n="intro.cta1">Probar mis productos</a>
         <a class="bt bt-v" href="#experiencia" data-track="intro-experience" data-i18n="intro.cta2">Ver mi experiencia</a>
         <p class="disp" data-i18n="intro.avail">Disponible para un puesto o un encargo</p>
       </div>
-      <div class="trans"><button class="bt bt-v salida" id="mirar" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V9h5v11M10 20V4h5v16M15 20v-8h4v8"/></svg><span data-i18n="ia.go">Transforma Barcelona con IA</span></button><aside class="qr" data-qr hidden><div class="qr-c"></div><p><b data-i18n="qr.t">Contrólala con el móvil</b><span data-i18n="qr.s">O escanea el código y hazlo con el móvil: el tiempo, la época o lo que le pidas a la IA.</span></p></aside></div>
+      <div class="trans"><button class="bt bt-v salida" id="mirar" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V9h5v11M10 20V4h5v16M15 20v-8h4v8"/></svg><span data-i18n="ia.go">Transforma Barcelona con IA</span></button><aside class="qr" data-qr hidden><div class="qr-c"></div><p><b data-i18n="qr.t">Contrólala con el móvil</b><span data-i18n="qr.s">Escanea el código y cambia desde ahí el tiempo o la época, o pídele algo a la IA.</span></p></aside></div>
       <div class="vivo" id="vivo" hidden>
         <p class="v-t"><b id="v-grados"></b><span><strong id="v-tit">Barcelona, en directo</strong><span id="v-cielo"></span></span></p>
         <p class="v-a" id="v-vuelo" hidden><strong id="v-nombre"></strong><span id="v-ruta"></span></p>
@@ -525,7 +525,7 @@ h1,h2,h3,b,strong,.precio,.ticket .total,.pie .retro p,.nombre{font-variant-nume
       <div class="fija">
         <h3 class="nombre">CVclick</h3>
         <p class="cat" data-pcat="cvclick">Creador de currículums</p>
-        <p class="linea" data-pline="cvclick">Creador de CV gratis y sin muro de pago: 14 diseños, PDF o Word, en 22 idiomas.</p>
+        <p class="linea" data-pline="cvclick">Haz tu CV gratis y descárgalo en PDF o Word, sin pagar al final. 14 diseños y 22 idiomas.</p>
         <p class="con" data-ptags="cvclick"></p>
         <p class="precio" data-i18n="price.cvclick">0 €, sin tarjeta</p>
         <div class="bts">
@@ -541,7 +541,7 @@ h1,h2,h3,b,strong,.precio,.ticket .total,.pie .retro p,.nombre{font-variant-nume
       <h2 data-i18n="lane.label">¿Qué buscas?</h2>
       <div class="vias">
         <a href="#experiencia" data-track="lane-job"><strong data-i18n="lane.job.t">¿Buscas a alguien para tu equipo?</strong><span data-i18n="lane.job.d">Tres años en Comerzzia: app de inventario en Flutter, TPV en Angular y backend Java.</span></a>
-        <a href="#contacto" data-reason="proyecto" data-track="lane-work"><strong data-i18n="lane.work.t">¿Necesitas que te haga algo?</strong><span data-i18n="lane.work.d">Webs y apps a medida. Cuéntame el proyecto y lo hablamos.</span></a>
+        <a href="#contacto" data-reason="proyecto" data-track="lane-work"><strong data-i18n="lane.work.t">¿Necesitas una web o una app?</strong><span data-i18n="lane.work.d">A medida y de principio a fin. Cuéntame qué necesitas y lo hablamos.</span></a>
         <a href="#otros" data-track="lane-more"><strong data-i18n="lane.more.t">¿Quieres ver más?</strong><span data-i18n="lane.more.d">Más proyectos: IA local, apps móviles y webs para negocios.</span></a>
       </div>
     </div>
@@ -557,9 +557,9 @@ h1,h2,h3,b,strong,.precio,.ticket .total,.pie .retro p,.nombre{font-variant-nume
           <p data-i18n="exp.dates">sep. 2023 – nov. 2026</p>
         </header>
         <ol>
-          <li><strong data-i18n="exp.t1">App de inventario</strong><p data-i18n="exp.b1">App móvil de inventario en Flutter (Android) hecha desde cero para clientes empresa: escaneo de códigos de barras y QR, sincronización sin conexión e integración con la API REST interna.</p></li>
+          <li><strong data-i18n="exp.t1">App de inventario</strong><p data-i18n="exp.b1">App móvil de inventario en Flutter (Android), hecha desde cero para empresas clientes: escaneo de códigos de barras y QR, sincronización sin conexión e integración con la API REST interna.</p></li>
           <li><strong data-i18n="exp.t2">TPV web</strong><p data-i18n="exp.b2">TPV web en Angular/TypeScript en un equipo de 3 personas: sincronización sin conexión, catálogo y reglas de descuento, tickets y anulaciones, cierres de caja, formas de pago, encuestas y envíos de email programados.</p></li>
-          <li><strong data-i18n="exp.t4">Backend e integraciones</strong><p data-i18n="exp.b4">Lógica de negocio e integraciones REST en Java/Grails, consultas SQL/MySQL y migraciones con Liquibase, con tests unitarios y de integración; resolví incidencias de producción directamente con los clientes.</p></li>
+          <li><strong data-i18n="exp.t4">Backend e integraciones</strong><p data-i18n="exp.b4">Lógica de negocio e integraciones REST en Java/Grails, consultas SQL/MySQL y migraciones con Liquibase, con tests unitarios y de integración. También resolví incidencias de producción hablando directamente con los clientes.</p></li>
         </ol>
         <p class="pie-t" data-stack-exp></p>
         <p class="pie-t" style="border:0;margin-top:0;padding-top:.6rem" data-i18n="exp.note">Empecé en prácticas (sep. 2023 – feb. 2024) con la app de inventario como proyecto final del DAM.</p>
@@ -583,7 +583,7 @@ h1,h2,h3,b,strong,.precio,.ticket .total,.pie .retro p,.nombre{font-variant-nume
       <div class="txt">
         <h2 data-i18n="sec.about">Sobre mí</h2>
         <p data-i18n="about.p1">Soy Pau, desarrollador full-stack en Barcelona. Me gusta llevar un producto entero: diseño, código, base de datos, pagos, despliegue y textos legales.</p>
-        <p data-i18n="about.p2">Uso la IA donde aporta algo que se puede comprobar, y cuido dos cosas por encima del resto: no inventar datos y tratar bien los datos personales.</p>
+        <p data-i18n="about.p2">Uso la IA donde aporta algo que se puede comprobar, y cuido dos cosas por encima del resto: no inventar información y proteger los datos personales.</p>
         <dl class="datos">
           <dt data-i18n="about.f1.k">Ubicación</dt><dd data-i18n="about.f1.v">Barcelona (UTC+1)</dd>
           <dt data-i18n="about.f2.k">Especialidad</dt><dd data-i18n="about.f2.v">SaaS con Next.js, Supabase e IA</dd>
@@ -601,8 +601,8 @@ h1,h2,h3,b,strong,.precio,.ticket .total,.pie .retro p,.nombre{font-variant-nume
       <h2 data-i18n="sec.contact">Hablemos</h2>
       <p data-i18n="contact.lead">¿Tienes un proyecto o un puesto en mente? Escríbeme y lo hablamos.</p>
       <form id="contact-form" novalidate>
-        <label><span data-i18n="form.name">Nombre</span><input id="cf-name" name="name" autocomplete="name" required></label>
-        <label><span data-i18n="form.email">Tu email</span><input id="cf-email" name="email" type="email" autocomplete="email" required></label>
+        <label><span data-i18n="form.name">Nombre</span><input id="cf-name" name="name" autocomplete="name" required maxlength="120"></label>
+        <label><span data-i18n="form.email">Tu email</span><input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200"></label>
         <label class="t"><span data-i18n="form.reason">Motivo</span>
           <select id="cf-reason" name="motivo">
             <option value="proyecto" data-i18n="reason.proyecto">Un proyecto o encargo</option>
@@ -610,7 +610,7 @@ h1,h2,h3,b,strong,.precio,.ticket .total,.pie .retro p,.nombre{font-variant-nume
             <option value="producto" data-i18n="reason.producto">Uno de tus productos</option>
             <option value="otro" data-i18n="reason.otro">Otra cosa</option>
           </select></label>
-        <label class="t"><span data-i18n="form.message">Mensaje</span><textarea id="cf-message" name="message" required></textarea></label>
+        <label class="t"><span data-i18n="form.message">Mensaje</span><textarea id="cf-message" name="message" required maxlength="5000"></textarea></label>
         <input class="trampa" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="t bts" style="margin:0"><button class="bt bt-c" id="cf-submit" type="submit" data-i18n="form.send">Enviar mensaje</button><p id="cf-status" role="status" aria-live="polite"></p></div>
       </form>

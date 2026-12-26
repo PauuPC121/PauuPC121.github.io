@@ -54,7 +54,7 @@ form input::placeholder{color:var(--luz-3)}form input:focus{outline:2px solid va
 .real{align-self:center;min-height:2.6rem;padding:0 1.2rem;font-weight:500;color:var(--luz-2);text-decoration:underline;text-decoration-color:var(--luz-3);text-underline-offset:.3em}
 .priv{margin-top:auto;text-align:center;font-size:.8rem;line-height:1.4;color:var(--luz-3)}
 .aparte{margin-top:auto;margin-bottom:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1rem}.aparte h1{font:600 2.4rem/1.05 var(--serif)}.aparte p{color:var(--luz-2);max-width:22rem}.aparte .lleno{display:inline-flex;align-items:center;text-decoration:none}
-[data-estado=wait] .mandos{opacity:.45;pointer-events:none}.mandos{display:contents}
+[data-estado=wait] :is(.dial,.cielo,#pide,.ideas){opacity:.45;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -100,7 +100,7 @@ form input::placeholder{color:var(--luz-3)}form input:focus{outline:2px solid va
     $('#ideas').textContent = ''; [t('ia.any')].concat(t('ia.s').split('|')).forEach(function (s, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = s; b.onclick = function () { i ? pideAlgo(s) : manda({ k: 'azar' }, t('ia.think')); }; $('#ideas').appendChild(b); });
     if (regla.children.length) regla.children[HOY].textContent = t('ep.now'); estado(cuerpo.getAttribute('data-estado')); muestra();
   }
-  function estado(e) { cuerpo.setAttribute('data-estado', e); $('#enlace').textContent = t(e === 'on' ? 'ma.on' : e === 'off' ? 'ma.off' : 'ma.wait'); var no = e === 'off'; $('#aparte').hidden = !no; ['#anio', '#dice', '.dial', '#cielo', '#pide', '#ideas', '.priv', '#enlace'].forEach(function (s) { $(s).hidden = no; }); $('#real').hidden = no || !cambiada(); if (!no && !paso) mide(); }
+  function estado(e) { cuerpo.setAttribute('data-estado', e); $('#enlace').textContent = t(e === 'on' ? 'ma.on' : e === 'off' ? 'ma.off' : 'ma.wait'); var no = e === 'off'; $('#aparte').hidden = !no; ['#anio', '#dice', '.dial', '#cielo', '#pide', '#ideas', '.priv', '#enlace', 'h1.oculto'].forEach(function (s) { $(s).hidden = no; }); $('#real').hidden = no || !cambiada(); if (!no && !paso) mide(); }
   function cambiada() { return !!(est.tiempo || est.epoca || est.cambios); }
   function muestra() { // el año grande, la frase de la pantalla y qué tiempo hay
     var y = puesto; anio.textContent = y || t('ep.now'); dice.textContent = est.dice || t('ma.drag'); $('#real').hidden = cuerpo.getAttribute('data-estado') === 'off' || !cambiada();

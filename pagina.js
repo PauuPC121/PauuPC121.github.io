@@ -10,7 +10,6 @@
   function t(k) { return STR[lang][k] != null ? STR[lang][k] : (STR.es[k] != null ? STR.es[k] : k); }
   function P(k) { return PROJECTS[k][lang] || PROJECTS[k].es; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function lista(a) { try { return new Intl.ListFormat(lang, { style: 'long', type: 'conjunction' }).format(a); } catch (e) { return a.join(', '); } }
 
   /* ---------- analítica (GoatCounter, anónima y sin cookies) */
   function track(n) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: n, title: n, event: true }); } catch (e) {} }
@@ -26,6 +25,7 @@
     raiz.lang = lang; document.title = t('meta.title');
     ['meta[name="description"]', 'meta[property="og:description"]'].forEach(function (s) { var m = $(s); if (m) m.content = t('meta.desc'); });
     $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+    if (cab && cab.classList.contains('abierta')) bm.textContent = t('modal.close');
     $$('[data-i18n-attr]').forEach(function (el) { el.getAttribute('data-i18n-attr').split(';').forEach(function (p) { var kv = p.split(':'); el.setAttribute(kv[0], t(kv[1])); }); });
     $$('[data-pline]').forEach(function (el) { el.textContent = P(el.getAttribute('data-pline')).line; });
     $$('[data-pcat]').forEach(function (el) { el.textContent = P(el.getAttribute('data-pcat')).category; });
@@ -76,7 +76,7 @@
   function llenaFicha(k) {
     var p = PROJECTS[k], d = P(k), h = ''; abierta = k;
     $('#f-tit').textContent = d.title; $('#f-sub').textContent = d.category + ', ' + d.status.charAt(0).toLowerCase() + d.status.slice(1); $('#f-linea').textContent = d.line;
-    if (/^IA |^AI /.test(d.status)) $('#f-sub').textContent = d.category;
+    if (d.category.toLowerCase().indexOf(d.status.toLowerCase()) > -1) $('#f-sub').textContent = d.category;
     if (p.isCase) h = '<h3>' + esc(t('modal.problem')) + '</h3><p>' + esc(d.problem) + '</p>' + puntos(t('modal.built'), d.built) + '<h3>' + esc(t('modal.result')) + '</h3><p>' + esc(d.result) + '</p>';
     else h = puntos(t('modal.keys'), d.highlights);
     $('#f-cuerpo').innerHTML = h; $('#f-con').textContent = lista(p.tags);

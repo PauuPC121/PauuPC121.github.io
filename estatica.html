@@ -16,6 +16,7 @@
 <meta property="og:image" content="https://pauupc121.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un escritorio ante Barcelona, con un proyecto en cada pantalla.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://pauupc121.github.io/og-image.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307080d'/%3E%3Cpath d='M9 25V7h8.2c4 0 6.3 2.2 6.3 5.7s-2.3 5.8-6.3 5.8H13V25z' fill='%23ffc878'/%3E%3C/svg%3E">
@@ -771,7 +772,7 @@ button.pill.active .count{opacity:.78}
 .modal-para.result{color:#f0f0f4;padding:11px 13px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12)}
 .modal-para.muted{color:#8e8e98;font-size:12px}
 .modal-body{max-height:min(62vh,560px);overflow-y:auto}
-.private-note{font:500 10.5px var(--font-mono);color:#9a9aa4;cursor:pointer;border-bottom:1px dashed rgba(255,255,255,.25)}
+.private-note{font:500 10.5px var(--font-mono);color:#9a9aa4;cursor:pointer;background:none;border:0;padding:0;border-bottom:1px dashed rgba(255,255,255,.25)}
 .private-note:empty{display:none}
 .private-note:hover{color:#fff}
 .about{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
@@ -907,9 +908,9 @@ button.pill.active .count{opacity:.78}
         <div class="address"><span class="live"></span>pauupc121.github.io</div>
         <div class="title-right">
           <div class="lang-switch" role="group" data-i18n-attr="aria-label:ui.lang" aria-label="Idioma">
-            <button type="button" data-lang="es" lang="es">ES</button>
-            <button type="button" data-lang="ca" lang="ca">CA</button>
-            <button type="button" data-lang="en" lang="en">EN</button>
+            <button type="button" data-lang="es" lang="es" aria-label="Español">ES</button>
+            <button type="button" data-lang="ca" lang="ca" aria-label="Català">CA</button>
+            <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
           </div>
 
         </div>
@@ -923,11 +924,11 @@ button.pill.active .count{opacity:.78}
             <span class="icon-sq">&gt;_</span>
             <span><span class="brand-name">Pau</span><span class="brand-handle">Full-stack · Barcelona</span></span>
           </a>
-          <nav class="nav-links" aria-label="Principal">
+          <nav class="nav-links" data-i18n-attr="aria-label:nav.map" aria-label="Secciones">
             <a href="#proyectos" data-i18n="nav.products">Productos</a>
             <a href="#experiencia" data-i18n="nav.exp">Experiencia</a>
             <a class="chrome-btn sm" href="#contacto" data-track="nav-contact"><span data-i18n="nav.contact">Contacto</span></a>
-            <button class="icon-sq menu-btn" id="menu-toggle" type="button" aria-label="Menu" aria-expanded="false">
+            <button class="icon-sq menu-btn" id="menu-toggle" type="button" data-i18n-attr="aria-label:nav.menu" aria-label="Menú" aria-controls="mobile-drawer" aria-expanded="false">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             </button>
           </nav>
@@ -935,6 +936,7 @@ button.pill.active .count{opacity:.78}
         <div class="mobile-drawer" id="mobile-drawer">
           <a href="#proyectos"><span data-i18n="nav.products">Productos</span> <span>01</span></a>
           <a href="#experiencia"><span data-i18n="nav.exp">Experiencia</span> <span>02</span></a>
+          <a href="#otros"><span data-i18n="nav.projects">Proyectos</span> <span>03</span></a>
           <a href="#sobre-mi"><span data-i18n="nav.about">Sobre mí</span> <span>04</span></a>
           <a href="#contacto"><span data-i18n="nav.contact">Contacto</span> <span>05</span></a>
         </div>
@@ -948,7 +950,7 @@ button.pill.active .count{opacity:.78}
           <h1 data-i18n="intro.title">Hago productos de software enteros y los pongo en producción.</h1>
           <div class="intro-side">
             <div class="hero-kicker intro-avail"><span class="live"></span><span data-i18n="intro.avail">Disponible · puesto o encargos</span></div>
-            <p data-i18n="intro.lead">Soy Pau, desarrollador full-stack en Barcelona. Tres productos propios publicados y tres años haciendo software para tiendas en una empresa.</p>
+            <p data-i18n="intro.lead">Soy Pau, desarrollador full-stack en Barcelona. Tengo tres productos propios publicados y tres años de experiencia haciendo software para tiendas.</p>
             <div class="intro-actions">
               <a class="chrome-btn" href="#proyectos" data-track="intro-products"><span data-i18n="intro.cta1">Probar mis productos</span></a>
               <a class="glass-btn" href="#experiencia" data-track="intro-experience"><span data-i18n="intro.cta2">Ver mi experiencia</span></a>
@@ -973,8 +975,8 @@ button.pill.active .count{opacity:.78}
                   <div class="proj-top"><h3>Vekral</h3><span class="pill price-tag" data-i18n="price.vekral">Por invitación</span></div>
                   <p data-pline="vekral">El entrenador escribe la rutina y la dieta en el ordenador; su cliente las sigue en el móvil, serie a serie, incluso sin cobertura.</p>
                 </div>
-                <div class="proj-foot"><div class="proj-tags"><span class="pill">Next.js 16</span><span class="pill">Supabase</span><span class="pill">PWA</span></div><span class="inspect-hint" data-i18n="card.case">Caso ↗</span></div>
-                <div class="proj-cta"><a class="chrome-btn sm" href="https://vekral.app/pedir-acceso" target="_blank" rel="noopener" data-stop-modal data-track="cta-vekral"><span data-i18n="cta.vekral">Pedir acceso</span></a><a class="glass-btn sm" href="https://vekral.app/" target="_blank" rel="noopener" data-stop-modal data-track="live-vekral"><span data-i18n="card.landing">Ver landing ↗</span></a></div>
+                <div class="proj-foot"><div class="proj-tags"><span class="pill">Next.js 16</span><span class="pill">Supabase</span><span class="pill">PWA</span></div><span class="inspect-hint" data-i18n="card.case">Detalles</span></div>
+                <div class="proj-cta"><a class="chrome-btn sm" href="https://vekral.app/pedir-acceso" target="_blank" rel="noopener" data-stop-modal data-track="cta-vekral"><span data-i18n="cta.vekral">Pedir acceso</span></a><a class="glass-btn sm" href="https://vekral.app/" target="_blank" rel="noopener" data-stop-modal data-track="live-vekral"><span data-i18n="card.landing">Ver la web ↗</span></a></div>
               </div>
             </article>
 
@@ -986,9 +988,9 @@ button.pill.active .count{opacity:.78}
                     <div class="mini-side"><span class="on">Prompts</span><span data-i18n="mini.pn.guias">Guías</span><span>MCP</span></div>
                     <div class="mini-main">
                       <div class="mini-title" data-i18n="mini.pn.title">246 prompts</div>
-                      <div class="mini-row hi"><i></i><span data-i18n="mini.pn.r1"></span></div>
-                      <div class="mini-row"><i></i><span data-i18n="mini.pn.r2"></span></div>
-                      <div class="mini-row dim"><i></i><span data-i18n="mini.pn.r3"></span></div>
+                      <div class="mini-row hi"><i></i><span data-i18n="mini.pn.r1">Vídeo con IA · 99</span></div>
+                      <div class="mini-row"><i></i><span data-i18n="mini.pn.r2">Negocio · 34</span></div>
+                      <div class="mini-row dim"><i></i><span data-i18n="mini.pn.r3">Servidor MCP público</span></div>
                     </div>
                   </div>
                 </div>
@@ -998,7 +1000,7 @@ button.pill.active .count{opacity:.78}
                   <div class="proj-top"><h3>PromptNow</h3><span class="pill price-tag" data-i18n="price.promptnow">Gratis</span></div>
                   <p data-pline="promptnow">Respondes unas preguntas y te llevas un prompt hecho para ChatGPT, Claude o Gemini. 246 prompts, 6 idiomas y servidor MCP público.</p>
                 </div>
-                <div class="proj-foot"><div class="proj-tags"><span class="pill">Next.js 16</span><span class="pill">MCP</span><span class="pill">Firebase</span></div><span class="inspect-hint" data-i18n="card.case">Caso ↗</span></div>
+                <div class="proj-foot"><div class="proj-tags"><span class="pill">Next.js 16</span><span class="pill">MCP</span><span class="pill">Firebase</span></div><span class="inspect-hint" data-i18n="card.case">Detalles</span></div>
                 <div class="proj-cta"><a class="chrome-btn sm" href="https://promptnow.app/" target="_blank" rel="noopener" data-stop-modal data-track="live-promptnow"><span data-i18n="cta.promptnow">Probar gratis</span></a></div>
               </div>
             </article>
@@ -1013,16 +1015,16 @@ button.pill.active .count{opacity:.78}
               <div class="proj-body">
                 <div>
                   <div class="proj-top"><h3>CVclick</h3><span class="pill price-tag" data-i18n="price.cvclick">0 € · sin tarjeta</span></div>
-                  <p data-pline="cvclick">Creador de CV gratis y sin muro de pago: 14 diseños, PDF o Word, en 22 idiomas.</p>
+                  <p data-pline="cvclick">Haz tu CV gratis y descárgalo en PDF o Word, sin pagar al final. 14 diseños y 22 idiomas.</p>
                 </div>
-                <div class="proj-foot"><div class="proj-tags"><span class="pill">ATS</span><span class="pill">PDF / DOCX</span><span class="pill">i18n · 22</span></div><span class="inspect-hint" data-i18n="card.case">Caso ↗</span></div>
+                <div class="proj-foot"><div class="proj-tags"><span class="pill">ATS</span><span class="pill">PDF / DOCX</span><span class="pill" data-i18n="mini.cv.langs">22 idiomas</span></div><span class="inspect-hint" data-i18n="card.case">Detalles</span></div>
                 <div class="proj-cta"><a class="chrome-btn sm" href="https://cvclick.app/" target="_blank" rel="noopener" data-stop-modal data-track="live-cvclick"><span data-i18n="cta.cvclick">Crear mi CV gratis</span></a></div>
               </div>
             </article>
           </div>
           <nav class="lanes" data-i18n-attr="aria-label:lane.label" aria-label="¿Qué buscas?">
             <a class="lane surface" href="#experiencia" data-track="lane-job"><b data-i18n="lane.job.t">¿Buscas a alguien para tu equipo?</b><span data-i18n="lane.job.d">Tres años en Comerzzia: app de inventario en Flutter, TPV en Angular y backend Java.</span></a>
-            <a class="lane surface" href="#contacto" data-reason="proyecto" data-track="lane-work"><b data-i18n="lane.work.t">¿Necesitas que te haga algo?</b><span data-i18n="lane.work.d">Webs y apps a medida. Cuéntame el proyecto y lo hablamos.</span></a>
+            <a class="lane surface" href="#contacto" data-reason="proyecto" data-track="lane-work"><b data-i18n="lane.work.t">¿Necesitas una web o una app?</b><span data-i18n="lane.work.d">A medida y de principio a fin. Cuéntame qué necesitas y lo hablamos.</span></a>
             <a class="lane surface" href="#otros" data-track="lane-more"><b data-i18n="lane.more.t">¿Quieres ver más?</b><span data-i18n="lane.more.d">Más proyectos: IA local, apps móviles y webs para negocios.</span></a>
           </nav>
         </section>
@@ -1043,7 +1045,7 @@ button.pill.active .count{opacity:.78}
             </div>
             <p class="exp-note" data-i18n="exp.note">Empecé en prácticas (sep. 2023 – feb. 2024) con la app de inventario como proyecto final del DAM.</p>
             <ul class="exp-list">
-              <li data-i18n="exp.b1">App móvil de inventario en Flutter (Android) hecha desde cero para clientes empresa: escaneo de códigos de barras y QR, sincronización sin conexión e integración con la API REST interna.</li><li data-i18n="exp.b2">TPV web en Angular/TypeScript en un equipo de 3 personas: sincronización sin conexión, catálogo y reglas de descuento, tickets y anulaciones, cierres de caja, formas de pago, encuestas y envíos de email programados.</li><li data-i18n="exp.b4">Lógica de negocio e integraciones REST en Java/Grails, consultas SQL/MySQL y migraciones con Liquibase, con tests unitarios y de integración; resolví incidencias de producción directamente con los clientes.</li>
+              <li data-i18n="exp.b1">App móvil de inventario en Flutter (Android), hecha desde cero para empresas clientes: escaneo de códigos de barras y QR, sincronización sin conexión e integración con la API REST interna.</li><li data-i18n="exp.b2">TPV web en Angular/TypeScript en un equipo de 3 personas: sincronización sin conexión, catálogo y reglas de descuento, tickets y anulaciones, cierres de caja, formas de pago, encuestas y envíos de email programados.</li><li data-i18n="exp.b4">Lógica de negocio e integraciones REST en Java/Grails, consultas SQL/MySQL y migraciones con Liquibase, con tests unitarios y de integración. También resolví incidencias de producción hablando directamente con los clientes.</li>
             </ul>
             <div class="exp-stack" data-i18n="exp.stack">Flutter · Dart · Angular · TypeScript · Nx · Java · Grails · MySQL · Liquibase · Jenkins · GitLab CI</div>
           </article>
@@ -1056,7 +1058,7 @@ button.pill.active .count{opacity:.78}
           <div class="sec-head">
             <h2 class="sec-title" data-i18n="sec.others">Otros proyectos</h2>
             <svg class="sec-rule" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13 H120 L134 1 H400" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
-            <span class="sec-meta" data-i18n="sec.others.meta">02</span>
+            <span class="sec-meta" data-i18n="sec.others.meta">03</span>
           </div>
           <ul class="plist" id="plist"></ul>
         </section>
@@ -1068,12 +1070,12 @@ button.pill.active .count{opacity:.78}
           <div class="sec-head">
             <h2 class="sec-title" data-i18n="sec.about">Sobre mí</h2>
             <svg class="sec-rule" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13 H120 L134 1 H400" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
-            <span class="sec-meta" data-i18n="sec.about.meta">03</span>
+            <span class="sec-meta" data-i18n="sec.about.meta">04</span>
           </div>
           <div class="about">
             <div class="about-text surface reveal">
               <p data-i18n="about.p1">Soy Pau, desarrollador full-stack en Barcelona. Me gusta llevar un producto entero: diseño, código, base de datos, pagos, despliegue y textos legales.</p>
-              <p data-i18n="about.p2">Uso la IA donde aporta algo que se puede comprobar, y cuido dos cosas por encima del resto: no inventar datos y tratar bien los datos personales.</p>
+              <p data-i18n="about.p2">Uso la IA donde aporta algo que se puede comprobar, y cuido dos cosas por encima del resto: no inventar información y proteger los datos personales.</p>
               <div class="stack-title" data-i18n="about.stack">Con qué trabajo</div>
               <div class="chips" id="stack-chips"></div>
               <a class="glass-btn sm cfg-cv" href="#" target="_blank" rel="noopener" data-track="cv-download" hidden><span data-i18n="about.cv">Descargar CV</span><span aria-hidden="true">↓</span></a>
@@ -1081,7 +1083,7 @@ button.pill.active .count{opacity:.78}
             <dl class="about-facts surface reveal">
               <div><dt data-i18n="about.f1.k">Ubicación</dt><dd data-i18n="about.f1.v">Barcelona (UTC+1)</dd></div>
               <div><dt data-i18n="about.f2.k">Especialidad</dt><dd data-i18n="about.f2.v">SaaS con Next.js, Supabase e IA</dd></div>
-              <div><dt data-i18n="about.f3.k">En producción</dt><dd data-i18n="about.f3.v">Vekral, PromptNow y CVclick</dd></div>
+              <div><dt data-i18n="about.f3.k">En producción</dt><dd data-i18n="about.f3.v">Vekral · PromptNow · CVclick</dd></div>
               <div><dt data-i18n="about.f4.k">Antes</dt><dd data-i18n="about.f4.v">Software para tiendas en Comerzzia Nextt</dd></div>
             </dl>
           </div>
@@ -1094,7 +1096,7 @@ button.pill.active .count{opacity:.78}
           <div class="sec-head">
             <h2 class="sec-title" data-i18n="sec.contact">Hablemos</h2>
             <svg class="sec-rule" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13 H120 L134 1 H400" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
-            <span class="sec-meta" data-i18n="sec.contact.meta">04</span>
+            <span class="sec-meta" data-i18n="sec.contact.meta">05</span>
           </div>
           <div class="contact-card surface reveal">
             <p class="contact-lead" data-i18n="contact.lead">¿Tienes un proyecto o un puesto en mente? Escríbeme y lo hablamos.</p>
@@ -1118,7 +1120,7 @@ button.pill.active .count{opacity:.78}
               </div>
               <p class="cf-status" id="cf-status" role="status" aria-live="polite"></p>
             </form>
-            <p class="contact-loc"><span class="live"></span><span data-i18n="contact.loc">Barcelona, en remoto o presencial</span></p>
+            <p class="contact-loc"><span class="live"></span><span data-i18n="contact.loc">Barcelona · remoto o presencial</span></p>
           </div>
         </section>
       </main>
@@ -1154,9 +1156,9 @@ button.pill.active .count{opacity:.78}
       <div class="proj-tags" id="modal-tags"></div>
     </div>
     <div class="modal-foot">
-      <span style="font:400 10.5px var(--font-mono);color:#73737e" data-i18n="modal.hint"></span>
+      <span style="font:400 10.5px var(--font-mono);color:#73737e" data-i18n="modal.hint">← → Cambiar · ESC Cerrar</span>
       <div class="modal-actions">
-        <span class="private-note" id="modal-private"></span>
+        <button class="private-note" id="modal-private" type="button"></button>
         <a class="chrome-btn sm" id="modal-live" href="#" target="_blank" rel="noopener" style="display:none"><span id="modal-live-label"></span></a>
       </div>
     </div>
@@ -1174,9 +1176,9 @@ button.pill.active .count{opacity:.78}
 
   /* Textos propios de este diseño; el resto sale de textos.js */
   var X = {
-    es: {"sec.exp.meta": "02", "sec.featured.meta": "01", "sec.others.meta": "03", "sec.about.meta": "04", "sec.contact.meta": "05", "modal.hint": "← → Cambiar · ESC Cerrar", "exp.company": "Comerzzia Nextt · Barcelona", "intro.avail": "Disponible · puesto o encargos", "price.cvclick": "0 € · sin tarjeta", "card.open": "Abrir ↗", "card.landing": "Ver landing ↗", "card.case": "Caso ↗", "contact.loc": "Barcelona · remoto o presencial", "foot.role": "Desarrollador full-stack · Barcelona", "modal.open": "Abrir app ↗", "modal.landing": "Ver landing ↗", "modal.demo": "Abrir demo ↗", "modal.private": "Código privado · pide una demo", "mini.cv.match": "ATS · 14 diseños", "mini.pn.r3": "Servidor MCP público", "mini.pn.title": "246 prompts", "mini.pn.guias": "Guías", "mini.pn.r1": "Vídeo con IA · 99", "mini.pn.r2": "Negocio · 34", "foot.inter": "Diseño interactivo", "about.f3.v": "Vekral · PromptNow · CVclick"},
-    ca: {"sec.exp.meta": "02", "sec.featured.meta": "01", "sec.others.meta": "03", "sec.about.meta": "04", "sec.contact.meta": "05", "modal.hint": "← → Canviar · ESC Tancar", "exp.company": "Comerzzia Nextt · Barcelona", "intro.avail": "Disponible · feina o encàrrecs", "price.cvclick": "0 € · sense targeta", "card.open": "Obrir ↗", "card.landing": "Veure landing ↗", "card.case": "Cas ↗", "contact.loc": "Barcelona · en remot o presencial", "foot.role": "Desenvolupador full-stack · Barcelona", "modal.open": "Obrir l'app ↗", "modal.landing": "Veure landing ↗", "modal.demo": "Obrir la demo ↗", "modal.private": "Codi privat · demana una demo", "mini.cv.match": "ATS · 14 dissenys", "mini.pn.r3": "Servidor MCP públic", "mini.pn.title": "246 prompts", "mini.pn.guias": "Guies", "mini.pn.r1": "Vídeo amb IA · 99", "mini.pn.r2": "Negoci · 34", "foot.inter": "Disseny interactiu", "about.f3.v": "Vekral · PromptNow · CVclick"},
-    en: {"sec.exp.meta": "02", "sec.featured.meta": "01", "sec.others.meta": "03", "sec.about.meta": "04", "sec.contact.meta": "05", "modal.hint": "← → Switch · ESC Close", "exp.company": "Comerzzia Nextt · Barcelona", "intro.avail": "Available · roles or freelance", "price.cvclick": "€0 · no card", "card.open": "Open ↗", "card.landing": "See landing ↗", "card.case": "Case study ↗", "contact.loc": "Barcelona · remote or on-site", "foot.role": "Full-stack developer · Barcelona", "modal.open": "Open app ↗", "modal.landing": "See landing ↗", "modal.demo": "Open demo ↗", "modal.private": "Private code · ask for a demo", "mini.cv.match": "ATS · 14 designs", "mini.pn.r3": "Public MCP server", "mini.pn.title": "246 prompts", "mini.pn.guias": "Guides", "mini.pn.r1": "AI video · 99", "mini.pn.r2": "Business · 34", "foot.inter": "Interactive design", "about.f3.v": "Vekral · PromptNow · CVclick"}
+    es: {"sec.exp.meta": "02", "sec.featured.meta": "01", "sec.others.meta": "03", "sec.about.meta": "04", "sec.contact.meta": "05", "modal.hint": "← → Cambiar · ESC Cerrar", "exp.company": "Comerzzia Nextt · Barcelona", "intro.avail": "Disponible · puesto o encargos", "price.cvclick": "0 € · sin tarjeta", "card.open": "Abrir ↗", "card.landing": "Ver la web ↗", "card.case": "Detalles", "contact.loc": "Barcelona · remoto o presencial", "foot.role": "Desarrollador full-stack · Barcelona", "modal.open": "Abrir app ↗", "modal.landing": "Ver la web ↗", "modal.demo": "Abrir demo ↗", "modal.private": "Código privado · pide una demo", "mini.cv.match": "ATS · 14 diseños", "mini.cv.langs": "22 idiomas", "mini.pn.r3": "Servidor MCP público", "mini.pn.title": "246 prompts", "mini.pn.guias": "Guías", "mini.pn.r1": "Vídeo con IA · 99", "mini.pn.r2": "Negocio · 34", "foot.inter": "Diseño interactivo", "about.f3.v": "Vekral · PromptNow · CVclick"},
+    ca: {"sec.exp.meta": "02", "sec.featured.meta": "01", "sec.others.meta": "03", "sec.about.meta": "04", "sec.contact.meta": "05", "modal.hint": "← → Canvia · ESC Tanca", "exp.company": "Comerzzia Nextt · Barcelona", "intro.avail": "Disponible · feina o encàrrecs", "price.cvclick": "0 € · sense targeta", "card.open": "Obre ↗", "card.landing": "Visita el web ↗", "card.case": "Detalls", "contact.loc": "Barcelona · en remot o presencial", "foot.role": "Desenvolupador full-stack · Barcelona", "modal.open": "Obre l'app ↗", "modal.landing": "Visita el web ↗", "modal.demo": "Obre la demo ↗", "modal.private": "Codi privat · demana una demo", "mini.cv.match": "ATS · 14 dissenys", "mini.cv.langs": "22 idiomes", "mini.pn.r3": "Servidor MCP públic", "mini.pn.title": "246 prompts", "mini.pn.guias": "Guies", "mini.pn.r1": "Vídeo amb IA · 99", "mini.pn.r2": "Negoci · 34", "foot.inter": "Disseny interactiu", "about.f3.v": "Vekral · PromptNow · CVclick"},
+    en: {"sec.exp.meta": "02", "sec.featured.meta": "01", "sec.others.meta": "03", "sec.about.meta": "04", "sec.contact.meta": "05", "modal.hint": "← → Switch · ESC Close", "exp.company": "Comerzzia Nextt · Barcelona", "intro.avail": "Available · roles or freelance", "price.cvclick": "€0 · no card", "card.open": "Open ↗", "card.landing": "Visit the site ↗", "card.case": "Details", "contact.loc": "Barcelona · remote or on-site", "foot.role": "Full-stack developer · Barcelona", "modal.open": "Open app ↗", "modal.landing": "Visit the site ↗", "modal.demo": "Open demo ↗", "modal.private": "Private code · ask for a demo", "mini.cv.match": "ATS · 14 designs", "mini.cv.langs": "22 languages", "mini.pn.r3": "Public MCP server", "mini.pn.title": "246 prompts", "mini.pn.guias": "Guides", "mini.pn.r1": "AI video · 99", "mini.pn.r2": "Business · 34", "foot.inter": "Interactive design", "about.f3.v": "Vekral · PromptNow · CVclick"}
   };
   var lang = 'es';
   function t(key) { var v = X[lang][key]; if (v == null) v = PF.STR[lang][key]; if (v == null) v = PF.STR.es[key]; return v == null ? key : v; }
@@ -1275,7 +1277,7 @@ button.pill.active .count{opacity:.78}
   }
   function fillModal(key) {
     var p = PROJECTS[key], d = P(key), html = '';
-    mTitle.textContent = d.title; mCat.textContent = d.category + ' · ' + d.status; mYear.textContent = yearOf(key); mDesc.textContent = d.line;
+    mTitle.textContent = d.title; mCat.textContent = d.category + (d.category.toLowerCase().indexOf(d.status.toLowerCase()) > -1 ? '' : ' · ' + d.status); mYear.textContent = yearOf(key); mYear.hidden = mYear.previousElementSibling.hidden = yearOf(key) === d.category; mDesc.textContent = d.line;
     if (p.isCase) {
       html += '<div class="modal-list-title">' + esc(t('modal.problem')) + '</div><p class="modal-para">' + esc(d.problem) + '</p>';
       html += listHTML(t('modal.built'), d.built);
@@ -1288,7 +1290,7 @@ button.pill.active .count{opacity:.78}
     mTags.innerHTML = p.tags.map(function (tg) { return '<span class="pill">' + esc(tg) + '</span>'; }).join('');
     if (p.live) { mLive.href = p.live; mLive.style.display = 'inline-flex'; mLiveLabel.textContent = liveLabel(key); mLive.setAttribute('data-track', 'live-' + key); }
     else { mLive.style.display = 'none'; }
-    mPrivate.textContent = (p.live || p.internal) ? '' : t('modal.private');
+    mPrivate.textContent = t('modal.private'); mPrivate.hidden = !!(p.live || p.internal);
   }
   function openProject(key, trigger) {
     if (!PROJECTS[key]) return;
@@ -1305,7 +1307,7 @@ button.pill.active .count{opacity:.78}
   }
   $all('.proj[data-project]').forEach(function (el) {
     el.addEventListener('click', function () { openProject(el.getAttribute('data-project'), el); });
-    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openProject(el.getAttribute('data-project'), el); } });
+    el.addEventListener('keydown', function (e) { if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openProject(el.getAttribute('data-project'), el); } });
   });
   $all('[data-project-link]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); openProject(a.getAttribute('data-project-link'), a); }); });
   $all('[data-stop-modal]').forEach(function (a) { a.addEventListener('click', function (e) { e.stopPropagation(); }); });
@@ -1313,7 +1315,7 @@ button.pill.active .count{opacity:.78}
   document.getElementById('modal-next').addEventListener('click', function () { stepProject(1); });
   mClose.addEventListener('click', closeProject);
   modal.addEventListener('click', function (e) { if (e.target === modal) closeProject(); });
-  mPrivate.addEventListener('click', function () { closeProject(); location.hash = '#contacto'; });
+  mPrivate.addEventListener('click', function () { document.getElementById('cf-reason').value = 'producto'; closeProject(); location.hash = '#contacto'; });
 
   var menuToggle = document.getElementById('menu-toggle'), drawer = document.getElementById('mobile-drawer');
   function closeDrawer() { drawer.classList.remove('open'); menuToggle.setAttribute('aria-expanded', 'false'); }
